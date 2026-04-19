@@ -12,7 +12,7 @@ export async function POST(req: Request) {
       from: "OMFYS <onboarding@resend.dev>", // change later to your domain
       to: ["hello@omfys.co.uk"], // where YOU receive
       subject: `New Contact Form Submission`,
-      reply_to: email,
+      replyTo: email,
 
       html: `
         <h2>New Inquiry</h2>
