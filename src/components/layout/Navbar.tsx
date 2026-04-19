@@ -3,11 +3,11 @@ import Image from "next/image"
 import Link from "next/link"
 
 const navItems = [
-  { name: "Home", href: "#home" },
-  { name: "Products", href: "#products" },
-  { name: "Solutions", href: "#solutions" },
-  { name: "About", href: "#about" },
-  { name: "Contact", href: "#contact" },
+  { name: "Home", href: "/", active: true },
+  { name: "Products", href: "#products", active: false },
+  { name: "Solutions", href: "#solutions", active: false },
+  { name: "About", href: "#about", active: false },
+  { name: "Contact", href: "#contact", active: false },
 ]
 
 export default function Navbar() {

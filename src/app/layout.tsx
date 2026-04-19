@@ -1,6 +1,7 @@
 import '../styles/tokens.css'
 import './globals.css'
 import { Sora, Inter } from 'next/font/google'
+import type { ReactNode } from "react"
 
 import Navbar from "@/components/layout/Navbar"
 import Footer from "@/components/layout/Footer"
@@ -68,7 +69,11 @@ export const metadata = {
   themeColor: "#14265B",
 }
 
-export default function RootLayout({ children }) {
+export default function RootLayout({
+  children,
+}: {
+  children: ReactNode
+}) {
   return (
     <html lang="en">
       <body className={`${sora.variable} ${inter.variable} font-body bg-dark text-white`}>
