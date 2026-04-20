@@ -3,52 +3,62 @@ import Image from "next/image"
 
 export default function Products() {
   return (
-    <section id="products" className="bg-white py-[100px] relative">
+    <section id="products" className="bg-white py-[60px] md:py-[80px] lg:py-[100px] relative">
 
       <Container>
         <div className="max-w-[1200px] mx-auto">
 
           {/* ===== HEADER ===== */}
-          <div className="text-center mb-[60px]">
+          <div className="text-center mb-[40px] md:mb-[60px]">
 
-            <p className="text-[12px] tracking-[3px] text-[#A50F1A] font-medium mb-4">
+            <p className="text-[11px] sm:text-[12px] tracking-[2px] md:tracking-[3px] text-[#A50F1A] font-medium mb-3 md:mb-4">
               OUR PRODUCTS SUITS
             </p>
 
-            <h2 className="text-[40px] md:text-[44px] font-extrabold text-black tracking-[-0.5px] [font-family:var(--font-sora)]">
+            <h2 className="
+              font-extrabold text-black [font-family:var(--font-sora)]
+              tracking-[-0.5px]
+
+              text-[28px] leading-[36px]
+              sm:text-[34px] sm:leading-[40px]
+              md:text-[40px] md:leading-[46px]
+              lg:text-[44px] lg:leading-[50px]
+            ">
               Compliance Intelligence Platforms
             </h2>
 
           </div>
 
           {/* ===== CARDS ===== */}
-          <div className="grid md:grid-cols-2 gap-8">
+          <div className="grid md:grid-cols-2 gap-6 md:gap-8">
 
             {/* ===== CARD 1 ===== */}
-            <div className="bg-[#F9F9F9] rounded-[16px] p-10 relative border-t-[4px] border-[#E53935]">
+            <div className="bg-[#F9F9F9] rounded-[16px] p-6 sm:p-8 md:p-10 relative border-t-[4px] border-[#E53935]">
 
-              {/* Badge */}
-              <span className="absolute top-6 right-6 text-[11px] px-3 py-[6px] rounded-full bg-[#E53935] text-white font-medium">
+              <span className="absolute top-4 md:top-6 right-4 md:right-6 text-[10px] md:text-[11px] px-3 py-[6px] rounded-full bg-[#E53935] text-white font-medium">
                 LIVE PRODUCT
               </span>
 
-              {/* Logo */}
-              <div className="mb-6">
+              <div className="mb-5 md:mb-6">
                 <Image
                   src="/eMigrant-logo.png"
                   alt="eMigrant"
-                  width={110}
-                  height={50}
+                  width={100}
+                  height={45}
                 />
               </div>
 
-              {/* Description */}
-              <p className="text-[15px] text-[#6B7A99] leading-[26px] mb-6 max-w-[420px]">
+              <p className="
+                text-[14px] md:text-[15px]
+                leading-[24px] md:leading-[26px]
+                text-[#6B7A99]
+                mb-6
+                max-w-[420px]
+              ">
                 Sponsor licence compliance platform for UK employers
               </p>
 
-              {/* Features */}
-              <ul className="space-y-4 mb-8 text-[16px] text-[#3A4660]">
+              <ul className="space-y-3 md:space-y-4 mb-6 md:mb-8 text-[14px] md:text-[16px] text-[#3A4660]">
                 {[
                   "Right to Work tracking",
                   "COS management",
@@ -58,13 +68,7 @@ export default function Products() {
                 ].map((item, i) => (
                   <li key={i} className="flex items-center gap-3">
 
-                    {/* CHECK ICON */}
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                    >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
                       <circle cx="12" cy="12" r="10" stroke="#E53935" strokeWidth="2" />
                       <path
                         d="M7 12l3 3 7-7"
@@ -80,11 +84,9 @@ export default function Products() {
                 ))}
               </ul>
 
-              {/* CTA */}
-              <a className="text-[#E53935] text-[16px] font-medium flex items-center gap-2 cursor-pointer group">
+              <a className="text-[#E53935] text-[14px] md:text-[16px] font-medium flex items-center gap-2 cursor-pointer group">
                 Know More
 
-                {/* ARROW ICON */}
                 <svg
                   width="18"
                   height="18"
@@ -105,37 +107,43 @@ export default function Products() {
             </div>
 
             {/* ===== CARD 2 ===== */}
-            <div className="bg-[#F9F9F9] rounded-[16px] p-10 relative border-t-[4px] border-[#D9DDE5]">
+            <div className="bg-[#F9F9F9] rounded-[16px] p-6 sm:p-8 md:p-10 relative border-t-[4px] border-[#D9DDE5]">
 
-              {/* Badge */}
-              <span className="absolute top-6 right-6 text-[11px] px-3 py-[6px] rounded-full bg-[#9AA3B2] text-white font-medium">
+              <span className="absolute top-4 md:top-6 right-4 md:right-6 text-[10px] md:text-[11px] px-3 py-[6px] rounded-full bg-[#9AA3B2] text-white font-medium">
                 COMING SOON
               </span>
 
-              {/* ICON CIRCLE */}
-              <div className="w-[56px] h-[56px] rounded-full bg-[#F5D7D9] flex items-center justify-center mb-6">
-
+              <div className="w-[48px] h-[48px] md:w-[56px] md:h-[56px] rounded-full bg-[#F5D7D9] flex items-center justify-center mb-5 md:mb-6">
                 <Image
                   src="/icon/agentic-icon.png"
                   alt="agentic"
-                  width={24}
-                  height={24}
+                  width={22}
+                  height={22}
                 />
-
               </div>
 
-              {/* Title */}
-              <h3 className="text-[26px] [font-family:var(--font-sora)] font-semibold text-black mb-3">
+              <h3 className="
+                [font-family:var(--font-sora)] font-semibold text-black mb-3
+
+                text-[20px]
+                sm:text-[22px]
+                md:text-[24px]
+                lg:text-[26px]
+              ">
                 Agentic AI Solutions
               </h3>
 
-              {/* Description */}
-              <p className="text-[15px] text-[#6B7A99] leading-[26px] mb-6 max-w-[420px]">
+              <p className="
+                text-[14px] md:text-[15px]
+                leading-[24px] md:leading-[26px]
+                text-[#6B7A99]
+                mb-6
+                max-w-[420px]
+              ">
                 Autonomous regulatory systems for governance automation
               </p>
 
-              {/* Features */}
-              <ul className="space-y-4 mb-8 text-[16px] text-[#374151]">
+              <ul className="space-y-3 md:space-y-4 mb-6 md:mb-8 text-[14px] md:text-[16px] text-[#374151]">
                 {[
                   "Governance decision automation",
                   "Housing association compliance",
@@ -144,27 +152,20 @@ export default function Products() {
                   "Operational process automation",
                 ].map((item, i) => (
                   <li key={i} className="flex items-center gap-3 opacity-80">
-
-                    {/* EMPTY CIRCLE */}
-                    <span className="w-[18px] h-[18px] rounded-full border border-[#9AA3B2]" />
-
+                    <span className="w-[16px] h-[16px] md:w-[18px] md:h-[18px] rounded-full border border-[#9AA3B2]" />
                     {item}
                   </li>
                 ))}
               </ul>
 
-              {/* FOOTER */}
-              <p className="text-[14px] text-[#9AA3B2] flex items-center gap-2">
-
+              <p className="text-[13px] md:text-[14px] text-[#9AA3B2] flex items-center gap-2">
                 In Development
-
                 <Image
                   src="/icon/time-icon.png"
                   alt="time"
-                  width={16}
-                  height={16}
+                  width={14}
+                  height={14}
                 />
-
               </p>
 
             </div>

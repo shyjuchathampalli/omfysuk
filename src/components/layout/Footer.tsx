@@ -4,44 +4,50 @@ import Link from "next/link"
 
 export default function Footer() {
   return (
-    <footer className="bg-[#0B1D3A] text-white pt-[90px] pb-[40px]">
+    <footer className="bg-[#0B1D3A] text-white pt-[70px] md:pt-[80px] lg:pt-[90px] pb-[30px] md:pb-[40px]">
 
       <Container>
         <div className="max-w-[1200px] mx-auto">
 
           {/* ===== TOP ===== */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 md:gap-12">
 
             {/* BRAND */}
             <div>
 
-              <Link href="/" className="flex items-center gap-3 mb-6">
+              <Link href="/" className="flex items-center gap-3 mb-5 md:mb-6">
                 <Image
                   src="/logo.png"
                   alt="OMFYS Logo"
-                  width={32}
-                  height={32}
+                  width={28}
+                  height={28}
                   className="object-contain"
                 />
-                <span className="font-heading text-[18px] font-semibold text-white tracking-wide">
+                <span className="font-heading text-[16px] md:text-[18px] font-semibold text-white tracking-wide">
                   OMFYS
                 </span>
               </Link>
 
               {/* TEXT */}
-              <p className="text-[14px] text-[#8FA2C9] leading-[24px] max-w-[260px]">
+              <p className="
+                text-[#8FA2C9]
+
+                text-[13px] leading-[22px]
+                md:text-[14px] md:leading-[24px]
+
+                max-w-[260px]
+              ">
                 Engineering the future of enterprise compliance through
                 structural intelligence and agentic AI systems.
               </p>
 
               {/* SOCIAL */}
-              <div className="mt-6">
-                <div className="w-[38px] h-[38px] rounded-full border border-white/20 flex items-center justify-center hover:bg-white/10 transition cursor-pointer">
+              <div className="mt-5 md:mt-6">
+                <div className="w-[36px] h-[36px] md:w-[38px] md:h-[38px] rounded-full border border-white/20 flex items-center justify-center hover:bg-white/10 transition cursor-pointer">
 
-                  {/* LINKEDIN ICON (cleaner than lucide default) */}
                   <svg
-                    width="16"
-                    height="16"
+                    width="14"
+                    height="14"
                     viewBox="0 0 24 24"
                     fill="currentColor"
                     className="text-white"
@@ -69,11 +75,15 @@ export default function Footer() {
 
             {/* PRODUCTS */}
             <div>
-              <h4 className="text-[14px] [font-family:var(--font-sora)] font-semibold mb-5 text-white">
+              <h4 className="
+                text-white [font-family:var(--font-sora)] font-semibold
+                text-[13px] md:text-[14px]
+                mb-4 md:mb-5
+              ">
                 Products
               </h4>
 
-              <ul className="space-y-3 text-[14px] text-[#8FA2C9]">
+              <ul className="space-y-2 md:space-y-3 text-[#8FA2C9] text-[13px] md:text-[14px]">
                 <li className="hover:text-white cursor-pointer transition">eMigrant</li>
                 <li className="hover:text-white cursor-pointer transition">Crest.AI</li>
               </ul>
@@ -81,11 +91,15 @@ export default function Footer() {
 
             {/* COMPANY */}
             <div>
-              <h4 className="text-[14px] [font-family:var(--font-sora)] font-semibold mb-5 text-white">
+              <h4 className="
+                text-white [font-family:var(--font-sora)] font-semibold
+                text-[13px] md:text-[14px]
+                mb-4 md:mb-5
+              ">
                 Company
               </h4>
 
-              <ul className="space-y-3 text-[14px] text-[#8FA2C9]">
+              <ul className="space-y-2 md:space-y-3 text-[#8FA2C9] text-[13px] md:text-[14px]">
                 <li className="hover:text-white cursor-pointer transition">About Us</li>
                 <li className="hover:text-white cursor-pointer transition">Our Story</li>
                 <li className="hover:text-white cursor-pointer transition">Careers</li>
@@ -95,11 +109,15 @@ export default function Footer() {
 
             {/* LEGAL */}
             <div>
-              <h4 className="text-[14px] [font-family:var(--font-sora)] font-semibold mb-5 text-white">
+              <h4 className="
+                text-white [font-family:var(--font-sora)] font-semibold
+                text-[13px] md:text-[14px]
+                mb-4 md:mb-5
+              ">
                 Legal
               </h4>
 
-              <ul className="space-y-3 text-[14px] text-[#8FA2C9]">
+              <ul className="space-y-2 md:space-y-3 text-[#8FA2C9] text-[13px] md:text-[14px]">
                 <li className="hover:text-white cursor-pointer transition">Privacy Policy</li>
                 <li className="hover:text-white cursor-pointer transition">Terms of Service</li>
                 <li className="hover:text-white cursor-pointer transition">Cookie Policy</li>
@@ -110,15 +128,29 @@ export default function Footer() {
           </div>
 
           {/* ===== DIVIDER ===== */}
-          <div className="border-t border-white/10 mt-[70px] pt-6 flex flex-col md:flex-row justify-between items-center gap-4">
+          <div className="
+            border-t border-white/10
+            mt-12 md:mt-[60px] lg:mt-[70px]
+            pt-5 md:pt-6
+
+            flex flex-col md:flex-row
+            justify-between items-center
+            gap-3 md:gap-4
+          ">
 
             {/* LEFT */}
-            <p className="text-[12px] text-[#7C8DB5] tracking-wide">
+            <p className="text-[#7C8DB5] text-[11px] md:text-[12px] tracking-wide text-center md:text-left">
               © 2026 OMFYS TECHNOLOGIES UK LTD. ALL RIGHTS RESERVED.
             </p>
 
             {/* RIGHT */}
-            <div className="flex gap-8 text-[12px] text-[#7C8DB5] tracking-wide">
+            <div className="
+              flex flex-wrap justify-center md:justify-end
+              gap-4 md:gap-8
+              text-[#7C8DB5]
+              text-[11px] md:text-[12px]
+              tracking-wide
+            ">
               <span>ISO 27001 CERTIFIED</span>
               <span>UK DATA SOVEREIGN</span>
             </div>
