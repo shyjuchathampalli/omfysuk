@@ -84,7 +84,7 @@ export default function Products() {
                 ))}
               </ul>
 
-              <a className="text-[#E53935] text-[14px] md:text-[16px] font-medium flex items-center gap-2 cursor-pointer group">
+              <a href="https://www.e-migrant.co.uk/" className="text-[#E53935] text-[14px] md:text-[16px] font-medium flex items-center gap-2 cursor-pointer group">
                 Know More
 
                 <svg

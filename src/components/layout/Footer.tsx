@@ -43,32 +43,38 @@ export default function Footer() {
 
               {/* SOCIAL */}
               <div className="mt-5 md:mt-6">
-                <div className="w-[36px] h-[36px] md:w-[38px] md:h-[38px] rounded-full border border-white/20 flex items-center justify-center hover:bg-white/10 transition cursor-pointer">
+                <a
+                  href="https://www.linkedin.com/company/omfys-technologies-uk-ltd/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <div className="w-[36px] h-[36px] md:w-[38px] md:h-[38px] rounded-full border border-white/20 flex items-center justify-center hover:bg-white/10 transition cursor-pointer">
 
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    className="text-white"
-                  >
-                    <path d="M19 0h-14c-2.761 0-5 2.239-5 
-                    5v14c0 2.761 2.239 5 5 
-                    5h14c2.761 0 5-2.239 
-                    5-5v-14c0-2.761-2.239-5-5-5zm-11 
-                    19h-3v-10h3v10zm-1.5-11.268c-.966 
-                    0-1.75-.79-1.75-1.764s.784-1.764 
-                    1.75-1.764 1.75.79 1.75 
-                    1.764-.784 1.764-1.75 
-                    1.764zm13.5 11.268h-3v-5.604c0-1.337-.027-3.06-1.865-3.06-1.867 
-                    0-2.153 1.459-2.153 
-                    2.963v5.701h-3v-10h2.881v1.367h.041c.401-.761 
-                    1.381-1.561 2.845-1.561 
-                    3.044 0 3.605 2.003 3.605 
-                    4.604v5.59z"/>
-                  </svg>
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      className="text-white"
+                    >
+                      <path d="M19 0h-14c-2.761 0-5 2.239-5 
+                      5v14c0 2.761 2.239 5 5 
+                      5h14c2.761 0 5-2.239 
+                      5-5v-14c0-2.761-2.239-5-5-5zm-11 
+                      19h-3v-10h3v10zm-1.5-11.268c-.966 
+                      0-1.75-.79-1.75-1.764s.784-1.764 
+                      1.75-1.764 1.75.79 1.75 
+                      1.764-.784 1.764-1.75 
+                      1.764zm13.5 11.268h-3v-5.604c0-1.337-.027-3.06-1.865-3.06-1.867 
+                      0-2.153 1.459-2.153 
+                      2.963v5.701h-3v-10h2.881v1.367h.041c.401-.761 
+                      1.381-1.561 2.845-1.561 
+                      3.044 0 3.605 2.003 3.605 
+                      4.604v5.59z"/>
+                    </svg>
 
-                </div>
+                  </div>
+                </a>
               </div>
 
             </div>
@@ -84,7 +90,14 @@ export default function Footer() {
               </h4>
 
               <ul className="space-y-2 md:space-y-3 text-[#8FA2C9] text-[13px] md:text-[14px]">
-                <li className="hover:text-white cursor-pointer transition">eMigrant</li>
+                <a
+                  href="https://www.e-migrant.co.uk/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white transition"
+                >
+                  eMigrant
+                </a>
                 <li className="hover:text-white cursor-pointer transition">Crest.AI</li>
               </ul>
             </div>
@@ -149,7 +162,7 @@ export default function Footer() {
               gap-4 md:gap-8
               text-[#7C8DB5]
               text-[11px] md:text-[12px]
-              tracking-wide
+              tracking-wide hidden
             ">
               <span>ISO 27001 CERTIFIED</span>
               <span>UK DATA SOVEREIGN</span>

@@ -51,7 +51,9 @@ export default function CTA() {
           ">
 
             {/* PRIMARY */}
-            <button className="
+            <a 
+            href="#contact"
+            className="
               bg-[#FF3B30] [font-family:var(--font-sora)] text-white
 
               px-6 sm:px-8
@@ -65,10 +67,12 @@ export default function CTA() {
               shadow-md hover:opacity-90 transition
             ">
               Book a Demo
-            </button>
+            </a>
 
             {/* SECONDARY */}
-            <button className="
+            <a
+              href="#contact"
+              className="
               border border-white/20 [font-family:var(--font-sora)] text-white
 
               px-6 sm:px-8
@@ -82,7 +86,7 @@ export default function CTA() {
               hover:bg-white/10 transition
             ">
               Schedule Call
-            </button>
+            </a>
 
           </div>
 
