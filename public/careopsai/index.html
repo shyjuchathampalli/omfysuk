@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CareOps Command Centre — Scottish Care Home Assurance Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --ink:#122033;
+      --muted:#667085;
+      --line:#E4E7EC;
+      --soft:#F7F9FC;
+      --soft-2:#F1F5F9;
+      --panel:#FFFFFF;
+      --nav:#07182F;
+      --nav-2:#0C2444;
+      --brand:#13285D;
+      --brand-2:#2452A7;
+      --brand-3:#E7EEFF;
+      --cyan:#E7F8F8;
+      --green:#EAF8EF;
+      --amber:#FFF5E5;
+      --red:#FEECEC;
+      --purple:#F2ECFF;
+      --shadow:0 18px 45px rgba(15,23,42,.08);
+      --shadow-sm:0 8px 22px rgba(15,23,42,.06);
+      --radius:22px;
+      --radius-sm:14px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background:linear-gradient(135deg,#F8FAFC 0%,#EEF4FF 46%,#F8FBFF 100%);
+      color:var(--ink);
+      min-height:100vh;
+      overflow-x:hidden;
+    }
+    .app-shell{display:flex;min-height:100vh;width:100%;}
+    .sidebar{
+      width:288px;
+      background:radial-gradient(circle at top left,rgba(59,130,246,.24),transparent 32%),linear-gradient(180deg,var(--nav) 0%,#071323 100%);
+      color:#fff;
+      position:fixed;
+      top:0;bottom:0;left:0;
+      z-index:1040;
+      padding:18px 14px;
+      box-shadow:18px 0 45px rgba(15,23,42,.18);
+      transition:transform .25s ease;
+    }
+    .brand-box{
+      display:flex;align-items:center;gap:12px;
+      padding:12px 12px 18px;
+      border-bottom:1px solid rgba(255,255,255,.12);
+      margin-bottom:12px;
+    }
+    .brand-logo{
+      width:44px;height:44px;border-radius:15px;
+      display:grid;place-items:center;
+      background:linear-gradient(135deg,#fff,#BFD3FF);
+      color:var(--brand);font-weight:900;font-size:18px;
+      box-shadow:0 10px 26px rgba(67,126,255,.3);
+    }
+    .brand-title{font-weight:850;letter-spacing:-.04em;font-size:18px;line-height:1.05;}
+    .brand-sub{font-size:11px;color:#B7C6DD;margin-top:3px;line-height:1.25;}
+    .nav-scroll{height:calc(100vh - 120px);overflow-y:auto;padding:2px 2px 18px;}
+    .nav-scroll::-webkit-scrollbar{width:4px}.nav-scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:20px}
+    .nav-section{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:#87A0C4;font-weight:800;margin:18px 12px 8px;}
+    .nav-item-btn{
+      width:100%;border:0;background:transparent;color:#D6E0F1;
+      display:flex;align-items:center;gap:12px;
+      padding:11px 12px;border-radius:14px;
+      font-size:13px;font-weight:650;text-align:left;
+      transition:.18s ease;position:relative;
+    }
+    .nav-item-btn i{font-size:16px;color:#9CB6DD;width:19px;text-align:center;}
+    .nav-item-btn:hover{background:rgba(255,255,255,.08);color:#fff;transform:translateX(2px)}
+    .nav-item-btn.active{background:#fff;color:#0B1C34;box-shadow:0 12px 28px rgba(0,0,0,.18)}
+    .nav-item-btn.active i{color:var(--brand-2)}
+    .nav-item-btn .pill-dot{margin-left:auto;width:8px;height:8px;border-radius:50%;background:#F97316;box-shadow:0 0 0 4px rgba(249,115,22,.16)}
+    .main{margin-left:288px;width:calc(100% - 288px);min-height:100vh;padding:22px 24px 42px;}
+    .topbar{
+      min-height:76px;background:rgba(255,255,255,.78);backdrop-filter:blur(16px);
+      border:1px solid rgba(226,232,240,.9);border-radius:26px;
+      display:flex;align-items:center;justify-content:space-between;
+      padding:14px 16px 14px 20px;box-shadow:var(--shadow-sm);position:sticky;top:16px;z-index:1010;
+    }
+    .page-kicker{font-size:12px;text-transform:uppercase;letter-spacing:.13em;color:var(--brand-2);font-weight:850;margin-bottom:4px;}
+    .page-title{font-size:25px;font-weight:900;letter-spacing:-.055em;margin:0;color:#0F172A;line-height:1.15;}
+    .page-subtitle{font-size:13px;color:var(--muted);margin:3px 0 0;}
+    .search-box{min-width:320px;position:relative;}
+    .search-box i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#98A2B3}
+    .search-box input{border:1px solid var(--line);border-radius:16px;height:42px;padding-left:40px;font-size:13px;box-shadow:none;background:#fff;}
+    .avatar-stack{display:flex;align-items:center;gap:10px;}
+    .mini-avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#DBEAFE,#EEF2FF);font-weight:800;color:var(--brand);border:1px solid #DCE7FB;}
+    .icon-btn{border:1px solid var(--line);background:#fff;width:42px;height:42px;border-radius:15px;display:grid;place-items:center;color:#344054;transition:.16s ease;}
+    .icon-btn:hover{background:var(--brand-3);color:var(--brand);border-color:#C9D8FF;transform:translateY(-1px)}
+    .mobile-menu{display:none}
+    .content{padding-top:22px;}
+    .glass-card,.metric-card,.panel-card{
+      background:rgba(255,255,255,.9);border:1px solid rgba(226,232,240,.95);
+      border-radius:var(--radius);box-shadow:var(--shadow-sm);
+    }
+    .panel-card{padding:18px;}
+    .metric-card{padding:18px;min-height:146px;position:relative;overflow:hidden;}
+    .metric-card:after{content:"";position:absolute;right:-34px;top:-42px;width:116px;height:116px;border-radius:50%;background:rgba(36,82,167,.08)}
+    .metric-label{font-size:12px;color:var(--muted);font-weight:750;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+    .metric-value{font-size:31px;font-weight:900;letter-spacing:-.055em;color:#0F172A;line-height:1;}
+    .metric-note{font-size:12px;color:var(--muted);margin-top:9px;line-height:1.45;}
+    .mini-trend{font-size:11px;font-weight:800;border-radius:999px;padding:4px 8px;display:inline-flex;align-items:center;gap:4px;margin-top:13px;}
+    .trend-good{background:var(--green);color:#067647}.trend-warn{background:var(--amber);color:#B54708}.trend-risk{background:var(--red);color:#B42318}.trend-info{background:var(--brand-3);color:var(--brand)}
+    .section-title{font-size:16px;font-weight:900;letter-spacing:-.035em;margin:0;color:#101828;}
+    .section-sub{font-size:12px;color:var(--muted);margin:4px 0 0;}
+    .card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;}
+    .chip{font-size:11px;font-weight:800;border-radius:999px;padding:5px 9px;display:inline-flex;gap:5px;align-items:center;white-space:nowrap;}
+    .chip-blue{background:var(--brand-3);color:var(--brand)}.chip-green{background:var(--green);color:#067647}.chip-amber{background:var(--amber);color:#B54708}.chip-red{background:var(--red);color:#B42318}.chip-purple{background:var(--purple);color:#6941C6}.chip-grey{background:#F2F4F7;color:#475467}.chip-cyan{background:var(--cyan);color:#0E6F76}
+    .action-list{display:flex;flex-direction:column;gap:10px;}
+    .action-row{border:1px solid var(--line);border-radius:16px;background:#fff;padding:12px;display:flex;gap:11px;align-items:flex-start;transition:.16s ease;cursor:pointer;}
+    .action-row:hover{border-color:#BFD0F6;box-shadow:0 10px 24px rgba(19,40,93,.08);transform:translateY(-1px)}
+    .risk-dot{width:11px;height:11px;border-radius:50%;margin-top:4px;flex:0 0 auto}.risk-high{background:#F04438}.risk-med{background:#F79009}.risk-low{background:#12B76A}.risk-info{background:#2E90FA}
+    .action-title{font-size:13px;font-weight:800;margin:0 0 3px;line-height:1.25;}.action-meta{font-size:11px;color:var(--muted);line-height:1.35;}
+    .progress-thin{height:8px;border-radius:99px;background:#EEF2F6;overflow:hidden}.progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--brand-2),#56B6F7)}
+    .quality-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;}
+    .quality-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;min-height:144px;transition:.16s ease;}
+    .quality-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+    .quality-score{font-size:26px;font-weight:900;letter-spacing:-.04em}.quality-name{font-size:12px;font-weight:850;line-height:1.25;margin-top:6px}.quality-desc{font-size:11px;color:var(--muted);line-height:1.35;margin-top:6px;}
+    .domain-icon{width:36px;height:36px;border-radius:13px;display:grid;place-items:center;background:var(--brand-3);color:var(--brand);margin-bottom:10px;}
+    .table-clean{width:100%;border-collapse:separate;border-spacing:0 9px;}
+    .table-clean thead th{font-size:11px;color:#667085;font-weight:850;text-transform:uppercase;letter-spacing:.06em;padding:0 12px 4px;}
+    .table-clean tbody td{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px;font-size:12px;vertical-align:middle;}
+    .table-clean tbody td:first-child{border-left:1px solid var(--line);border-radius:15px 0 0 15px;}.table-clean tbody td:last-child{border-right:1px solid var(--line);border-radius:0 15px 15px 0;}
+    .person{display:flex;align-items:center;gap:10px}.person-avatar{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:#F2F6FF;font-weight:850;color:var(--brand)}.person-title{font-size:13px;font-weight:850}.person-sub{font-size:11px;color:var(--muted)}
+    .btn-brand{background:var(--brand);border-color:var(--brand);color:#fff;border-radius:14px;font-weight:800;font-size:12px;padding:10px 14px}.btn-brand:hover{background:#0D1D45;border-color:#0D1D45;color:#fff}.btn-soft{background:#F4F7FE;color:var(--brand);border:1px solid #D9E5FF;border-radius:14px;font-weight:800;font-size:12px;padding:10px 14px}.btn-soft:hover{background:#E9F0FF;color:var(--brand)}
+    .kanban{display:grid;grid-template-columns:repeat(5,minmax(250px,1fr));gap:14px;overflow-x:auto;padding-bottom:8px}.kanban-col{background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:22px;padding:12px;min-height:520px}.kanban-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}.kanban-title{font-size:13px;font-weight:900}.kanban-count{font-size:11px;font-weight:850;background:#EEF2F6;border-radius:99px;padding:4px 8px;color:#475467}.task-card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:13px;margin-bottom:10px;box-shadow:0 6px 16px rgba(15,23,42,.04);cursor:pointer;transition:.16s ease}.task-card:hover{transform:translateY(-2px);border-color:#BDD0FA}.task-title{font-size:13px;font-weight:850;line-height:1.3;margin-bottom:8px}.task-foot{display:flex;align-items:center;justify-content:space-between;margin-top:11px}.due{font-size:11px;color:#667085;font-weight:700}
+    .drawer{position:fixed;top:0;right:-520px;width:520px;height:100vh;background:#fff;box-shadow:-24px 0 60px rgba(15,23,42,.18);z-index:1060;transition:right .24s ease;display:flex;flex-direction:column;border-left:1px solid var(--line)}.drawer.open{right:0}.drawer-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.34);z-index:1050;opacity:0;visibility:hidden;transition:.2s ease}.drawer-backdrop.show{opacity:1;visibility:visible}.drawer-head{padding:22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}.drawer-body{padding:22px;overflow-y:auto}.drawer-title{font-size:20px;font-weight:900;letter-spacing:-.04em;margin:0}.drawer-sub{font-size:12px;color:var(--muted);margin-top:4px}.detail-block{background:#F8FAFC;border:1px solid #EAECF0;border-radius:17px;padding:14px;margin-bottom:12px}.detail-label{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#667085;font-weight:850;margin-bottom:5px}.detail-value{font-size:13px;line-height:1.45;font-weight:650}.timeline{position:relative;padding-left:24px}.timeline:before{content:"";position:absolute;left:8px;top:4px;bottom:4px;width:2px;background:#E4E7EC}.timeline-item{position:relative;margin-bottom:16px}.timeline-item:before{content:"";position:absolute;left:-21px;top:2px;width:11px;height:11px;border-radius:50%;background:var(--brand-2);border:2px solid #fff;box-shadow:0 0 0 3px #DCE8FF}.timeline-title{font-size:13px;font-weight:850}.timeline-meta{font-size:11px;color:var(--muted)}
+    .heatmap{display:grid;grid-template-columns:120px repeat(4,1fr);gap:8px}.heat-cell{border-radius:14px;padding:12px;min-height:64px;border:1px solid var(--line);font-size:12px}.heat-label{background:#fff;font-weight:850;color:#344054}.heat-good{background:#ECFDF3;border-color:#B7EACB}.heat-warn{background:#FFFAEB;border-color:#FEDF89}.heat-risk{background:#FEF3F2;border-color:#FDA29B}.heat-num{font-size:18px;font-weight:900;display:block}.canvas-wrap{height:280px;position:relative}.canvas-wrap.small{height:210px}.integration-card{border:1px solid var(--line);background:#fff;border-radius:19px;padding:15px;height:100%;transition:.16s ease}.integration-card:hover{box-shadow:var(--shadow-sm);transform:translateY(-2px)}.connector-icon{width:46px;height:46px;border-radius:16px;background:#F1F5FF;color:var(--brand);display:grid;place-items:center;font-size:20px;margin-bottom:11px}.connector-title{font-size:14px;font-weight:900}.connector-sub{font-size:12px;color:var(--muted);line-height:1.4;margin-top:4px}.status-line{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:850;margin-top:12px}.status-led{width:8px;height:8px;border-radius:50%;background:#12B76A}.empty-state{border:1px dashed #C8D2E1;background:#F8FAFC;border-radius:20px;text-align:center;padding:26px;color:#667085}.ai-brief{background:linear-gradient(135deg,#0C2444,#173B77);color:#fff;border-radius:24px;padding:18px;position:relative;overflow:hidden}.ai-brief:before{content:"";position:absolute;right:-60px;top:-70px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.08)}.ai-brief-title{font-size:16px;font-weight:900;margin-bottom:8px}.ai-brief p{font-size:13px;line-height:1.55;color:#D9E6FF;margin-bottom:12px}.ai-actions{display:flex;flex-wrap:wrap;gap:8px}.ai-action{font-size:11px;font-weight:850;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:7px 10px;cursor:pointer}.ai-action:hover{background:rgba(255,255,255,.18)}
+
+
+    /* Refined command centre and subtle page-level agent layer */
+    .command-briefing{background:linear-gradient(135deg,#07182F 0%,#102F61 52%,#2452A7 100%);color:#fff;border-radius:30px;padding:24px;box-shadow:0 26px 65px rgba(19,40,93,.24);position:relative;overflow:hidden;margin-bottom:18px}
+    .command-briefing:before{content:"";position:absolute;right:-80px;top:-90px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.11)}
+    .command-briefing:after{content:"";position:absolute;left:42%;bottom:-120px;width:280px;height:280px;border-radius:50%;background:rgba(120,200,255,.08)}
+    .command-briefing-inner{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(320px,.8fr);gap:24px;align-items:stretch}
+    .briefing-kicker{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:950;color:#AFC7FF;margin-bottom:8px;display:flex;gap:8px;align-items:center}
+    .briefing-title{font-size:32px;font-weight:950;letter-spacing:-.06em;line-height:1.04;margin:0 0 10px;max-width:780px}
+    .briefing-sub{font-size:14px;line-height:1.58;color:#D9E7FF;margin:0 0 18px;max-width:830px}
+    .briefing-actions{display:flex;gap:10px;flex-wrap:wrap}.briefing-btn{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:9px 13px;font-size:12px;font-weight:900;cursor:pointer}.briefing-btn:hover{background:rgba(255,255,255,.2)}
+    .briefing-priority-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.briefing-priority{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:14px;backdrop-filter:blur(8px)}
+    .briefing-priority-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.briefing-priority-icon{width:34px;height:34px;border-radius:13px;background:rgba(255,255,255,.14);display:grid;place-items:center}.briefing-priority-value{font-size:22px;font-weight:950;letter-spacing:-.05em;line-height:1}.briefing-priority-label{font-size:12px;font-weight:900;margin-bottom:3px}.briefing-priority-note{font-size:11px;line-height:1.35;color:#D9E7FF}
+    .agent-work-card{border:1px solid var(--line);border-radius:20px;background:#fff;padding:14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:flex-start;margin-bottom:12px;box-shadow:0 8px 22px rgba(15,23,42,.04)}
+    .agent-work-card:hover{border-color:#BFD0F6;box-shadow:0 14px 30px rgba(19,40,93,.08)}.agent-work-icon{width:42px;height:42px;border-radius:16px;background:linear-gradient(135deg,#13285D,#2452A7);color:#fff;display:grid;place-items:center}.agent-work-title{font-size:13px;font-weight:950;letter-spacing:-.02em;margin-bottom:4px}.agent-work-desc{font-size:11px;color:var(--muted);line-height:1.45}.agent-work-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.agent-work-action{text-align:right;min-width:130px}.agent-work-status{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 8px;font-size:10px;font-weight:900;margin-bottom:8px}.agent-status-ready{background:#ECFDF3;color:#067647}.agent-status-watch{background:#FFF5E5;color:#B54708}.agent-status-draft{background:#EEF4FF;color:#2452A7}.agent-status-review{background:#F2ECFF;color:#6941C6}
+    .agent-hero.compact{background:#fff;color:var(--text);border:1px solid var(--line);box-shadow:var(--shadow-sm);border-radius:22px;padding:14px 16px;margin-bottom:16px}.agent-hero.compact:before,.agent-hero.compact:after{display:none}.agent-hero.compact .agent-hero-inner{align-items:center}.agent-hero.compact .agent-hero-title{font-size:14px;letter-spacing:-.025em;margin-bottom:3px;color:var(--text)}.agent-hero.compact .agent-hero-sub{font-size:11px;color:var(--muted);line-height:1.4;max-width:780px}.agent-hero.compact .agent-hero-meta{margin-top:8px}.agent-hero.compact .agent-meta-pill{background:#F8FAFC;border-color:#EAECF0;color:#475467;padding:5px 8px;font-size:10px}.agent-hero.compact .agent-hero-mini{display:none}.agent-hero.compact .agent-meta-pill:nth-last-child(-n+2){background:#F2F6FF;color:var(--brand);border-color:#D9E5FF}
+    .agent-hero.agent-hub-hero .agent-hero-title{font-size:20px}.agent-hero.agent-hub-hero .agent-mini-num{font-size:34px}
+
+    .copilot-shell{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px}.chat-panel{height:650px;display:flex;flex-direction:column;overflow:hidden}.chat-body{flex:1;overflow-y:auto;padding:18px;background:linear-gradient(180deg,#F8FAFC,#FFFFFF)}.msg{max-width:82%;padding:12px 14px;border-radius:18px;font-size:13px;line-height:1.5;margin-bottom:12px}.msg-ai{background:#fff;border:1px solid var(--line);box-shadow:0 8px 18px rgba(15,23,42,.05)}.msg-user{background:var(--brand);color:#fff;margin-left:auto}.chat-input{border-top:1px solid var(--line);padding:12px;display:flex;gap:10px}.chat-input input{border:1px solid var(--line);border-radius:15px;padding:11px 13px;font-size:13px;flex:1}.prompt-card{border:1px solid var(--line);background:#fff;border-radius:15px;padding:12px;margin-bottom:10px;cursor:pointer;transition:.15s}.prompt-card:hover{border-color:#BED1FB;transform:translateY(-1px)}.prompt-title{font-size:12px;font-weight:850}.prompt-sub{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.35}.report-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;height:100%;transition:.16s ease}.report-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}.report-icon{width:42px;height:42px;border-radius:15px;display:grid;place-items:center;background:var(--brand-3);color:var(--brand);font-size:18px;margin-bottom:12px}.report-title{font-size:14px;font-weight:900}.report-desc{font-size:12px;color:var(--muted);line-height:1.45;margin:6px 0 14px}.form-select,.form-control{border-radius:14px;border-color:var(--line);font-size:13px}.modal-content{border:0;border-radius:24px;box-shadow:var(--shadow)}.modal-header{border-bottom:1px solid var(--line);padding:18px 22px}.modal-body{padding:22px}.modal-title{font-weight:900;letter-spacing:-.035em}.accordion-button{font-size:13px;font-weight:850;border-radius:14px!important}.accordion-item{border:1px solid var(--line);border-radius:16px!important;margin-bottom:10px;overflow:hidden}.source-tag{font-size:10px;font-weight:850;color:#475467;background:#F2F4F7;border-radius:999px;padding:4px 8px}.footer-note{font-size:11px;color:#667085;text-align:center;margin-top:22px}.quick-filter{display:flex;gap:8px;flex-wrap:wrap}.quick-filter button{border:1px solid var(--line);background:#fff;border-radius:999px;font-size:11px;font-weight:800;color:#475467;padding:8px 11px}.quick-filter button.active{background:var(--brand);color:#fff;border-color:var(--brand)}.mobile-backdrop{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:1035}.mobile-backdrop.show{display:block}.badge-soft{font-size:10px;border-radius:999px;padding:4px 8px;background:#EEF2F6;color:#475467;font-weight:850}.mini-stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.mini-stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px}.mini-stat-num{font-size:20px;font-weight:900;letter-spacing:-.04em}.mini-stat-label{font-size:11px;color:var(--muted);font-weight:700}.map-placeholder{height:270px;border-radius:22px;background:radial-gradient(circle at 20% 20%,rgba(36,82,167,.18),transparent 25%),radial-gradient(circle at 82% 34%,rgba(20,184,166,.15),transparent 22%),linear-gradient(135deg,#EEF4FF,#F8FAFC);border:1px solid var(--line);position:relative;overflow:hidden}.map-line{position:absolute;background:rgba(19,40,93,.15);height:2px;transform-origin:left}.map-pin{position:absolute;width:18px;height:18px;border-radius:50% 50% 50% 0;background:#F04438;transform:rotate(-45deg);box-shadow:0 8px 18px rgba(240,68,56,.24)}.map-pin:after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:#fff;left:5.5px;top:5.5px}.unit-pill{border:1px solid var(--line);border-radius:14px;padding:10px;background:#fff;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:850}.unit-pill span{color:#667085;font-size:11px;font-weight:700}
+
+    .floating-copilot{position:fixed;right:24px;bottom:24px;z-index:1044;font-family:Inter,system-ui,sans-serif}.floating-copilot-cta{border:0;border-radius:999px;background:linear-gradient(135deg,var(--brand),#2452A7);color:#fff;box-shadow:0 18px 38px rgba(19,40,93,.26);display:flex;align-items:center;gap:10px;padding:13px 17px;font-size:13px;font-weight:900;letter-spacing:-.01em;position:relative;overflow:hidden}.floating-copilot-cta:before{content:"";position:absolute;inset:-1px;background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.28),transparent 34%);pointer-events:none}.floating-copilot-cta i,.floating-copilot-cta span{position:relative}.floating-copilot-cta i{font-size:19px}.floating-copilot-cta:hover{transform:translateY(-2px);box-shadow:0 22px 46px rgba(19,40,93,.32)}.floating-copilot-cta .float-pulse{position:absolute;right:10px;top:8px;width:10px;height:10px;border-radius:50%;background:#12B76A;box-shadow:0 0 0 0 rgba(18,183,106,.48);animation:carePulse 1.7s infinite}@keyframes carePulse{70%{box-shadow:0 0 0 10px rgba(18,183,106,0)}100%{box-shadow:0 0 0 0 rgba(18,183,106,0)}}.floating-chat{position:absolute;right:0;bottom:72px;width:390px;max-width:calc(100vw - 32px);height:620px;max-height:calc(100vh - 120px);background:#fff;border:1px solid rgba(228,231,236,.95);border-radius:26px;box-shadow:0 28px 70px rgba(15,23,42,.24);display:flex;flex-direction:column;overflow:hidden;opacity:0;visibility:hidden;transform:translateY(16px) scale(.98);transform-origin:bottom right;transition:.2s ease}.floating-chat.open{opacity:1;visibility:visible;transform:translateY(0) scale(1)}.floating-chat-head{background:linear-gradient(135deg,#07182F,#13285D);color:#fff;padding:16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.floating-chat-title{font-size:14px;font-weight:950;letter-spacing:-.03em;margin:0}.floating-chat-sub{font-size:11px;color:#CFE0FF;margin-top:3px;line-height:1.35}.floating-chat-actions{display:flex;gap:7px}.floating-chat-icon{width:32px;height:32px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.1);color:#fff;border-radius:12px;display:grid;place-items:center}.floating-chat-icon:hover{background:rgba(255,255,255,.18)}.floating-suggestions{display:flex;gap:8px;overflow-x:auto;padding:12px 12px 8px;background:#F8FAFC;border-bottom:1px solid var(--line)}.floating-suggestions button{white-space:nowrap;border:1px solid #D9E5FF;background:#fff;color:var(--brand);border-radius:999px;font-size:11px;font-weight:850;padding:7px 10px}.floating-suggestions button:hover{background:#EEF4FF}.floating-chat-body{flex:1;overflow-y:auto;padding:14px;background:linear-gradient(180deg,#F8FAFC 0%,#FFFFFF 58%)}.floating-msg{max-width:86%;padding:11px 13px;border-radius:17px;font-size:12px;line-height:1.48;margin-bottom:10px}.floating-msg-ai{background:#fff;border:1px solid var(--line);box-shadow:0 8px 18px rgba(15,23,42,.05)}.floating-msg-user{background:var(--brand);color:#fff;margin-left:auto}.floating-chat-input{border-top:1px solid var(--line);padding:12px;background:#fff;display:flex;gap:9px}.floating-chat-input input{border:1px solid var(--line);border-radius:15px;padding:11px 12px;font-size:12px;flex:1;outline:none}.floating-chat-input input:focus{border-color:#9EB8F1;box-shadow:0 0 0 3px rgba(36,82,167,.08)}.floating-chat-input button{width:42px;border-radius:14px;padding:0;display:grid;place-items:center}.floating-status{font-size:10px;font-weight:850;color:#D9E6FF;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:5px 8px;display:inline-flex;gap:5px;align-items:center;margin-top:8px}
+
+
+    @media(max-width:1199px){.command-briefing-inner{grid-template-columns:1fr}.briefing-title{font-size:28px}.briefing-priority-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    @media(max-width:767px){.command-briefing{padding:18px;border-radius:24px}.briefing-title{font-size:24px}.briefing-priority-grid{grid-template-columns:1fr 1fr}.agent-work-card{grid-template-columns:1fr}.agent-work-action{text-align:left}.agent-hero.compact .agent-hero-inner{display:block}.agent-hero.compact .agent-hero-meta{overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}}
+
+    @media(max-width:1199px){.quality-grid{grid-template-columns:repeat(3,1fr)}.copilot-shell{grid-template-columns:1fr}.search-box{min-width:230px}.kanban{grid-template-columns:repeat(5,270px)}}
+
+    /* Agentic AI orchestration layer */
+    .agent-hero{background:linear-gradient(135deg,#081A33 0%,#13285D 48%,#2452A7 100%);border-radius:28px;padding:20px;color:#fff;box-shadow:0 26px 60px rgba(19,40,93,.22);position:relative;overflow:hidden;margin-bottom:18px}.agent-hero:before{content:"";position:absolute;right:-90px;top:-90px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.12)}.agent-hero:after{content:"";position:absolute;left:42%;bottom:-130px;width:280px;height:280px;border-radius:50%;background:rgba(120,200,255,.09)}.agent-hero-inner{position:relative;z-index:1;display:flex;justify-content:space-between;gap:20px;align-items:flex-start}.agent-hero-title{font-size:18px;font-weight:950;letter-spacing:-.045em;margin-bottom:6px}.agent-hero-sub{font-size:12px;color:#D9E7FF;line-height:1.55;margin:0;max-width:760px}.agent-hero-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.agent-meta-pill{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:7px 10px;font-size:11px;font-weight:850;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.agent-hero-mini{min-width:220px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:13px}.agent-mini-num{font-size:30px;font-weight:950;letter-spacing:-.06em;line-height:1}.agent-mini-label{font-size:11px;color:#D9E7FF;font-weight:750;margin-top:4px}.agent-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}.agent-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden;min-height:142px;transition:.18s ease}.agent-card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}.agent-card:before{content:"";position:absolute;right:-38px;top:-38px;width:110px;height:110px;border-radius:50%;background:var(--brand-3)}.agent-top{position:relative;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.agent-avatar{width:42px;height:42px;border-radius:16px;background:linear-gradient(135deg,#13285D,#2452A7);color:#fff;display:grid;place-items:center;box-shadow:0 12px 24px rgba(19,40,93,.18)}.agent-avatar i{font-size:18px}.agent-name{position:relative;font-size:13px;font-weight:950;letter-spacing:-.03em;margin:10px 0 4px}.agent-role{position:relative;font-size:11px;color:var(--muted);line-height:1.45;min-height:32px}.agent-foot{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}.agent-confidence{font-size:11px;font-weight:900;color:#475467}.agent-pill{border-radius:999px;font-size:10px;font-weight:900;padding:5px 8px}.agent-live{background:#ECFDF3;color:#067647}.agent-watch{background:#FFF5E5;color:#B54708}.agent-blocked{background:#FEECEC;color:#B42318}.agent-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.agent-task{border:1px solid var(--line);background:#fff;border-radius:20px;padding:14px;margin-bottom:12px}.agent-task-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}.agent-task-title{font-size:13px;font-weight:950;letter-spacing:-.02em;margin:0}.agent-task-sub{font-size:11px;color:var(--muted);line-height:1.45;margin-top:4px}.agent-step-row{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:flex-start;margin:10px 0}.agent-step-dot{width:30px;height:30px;border-radius:12px;background:#EEF4FF;color:var(--brand);display:grid;place-items:center;font-weight:950;font-size:12px}.agent-step-title{font-size:12px;font-weight:900}.agent-step-meta{font-size:11px;color:var(--muted);line-height:1.45}.agent-approval{background:linear-gradient(135deg,#F8FAFC,#EEF4FF);border:1px solid #D9E5FF;border-radius:20px;padding:14px;margin-bottom:18px}.agent-decision-card{border:1px solid var(--line);border-radius:18px;background:#fff;padding:12px;display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:10px}.agent-decision-title{font-size:12px;font-weight:950}.agent-decision-sub{font-size:11px;color:var(--muted);line-height:1.4}.agent-source-chip{display:inline-flex;align-items:center;gap:5px;background:#F2F4F7;border:1px solid #EAECF0;color:#475467;border-radius:999px;padding:5px 8px;font-size:10px;font-weight:850;margin:3px 4px 0 0}.agent-network{min-height:290px;border-radius:24px;border:1px solid var(--line);background:radial-gradient(circle at 50% 50%,rgba(36,82,167,.12),transparent 28%),linear-gradient(135deg,#F8FAFC,#FFFFFF);position:relative;overflow:hidden}.agent-node{position:absolute;width:74px;height:74px;border-radius:26px;background:#fff;border:1px solid var(--line);box-shadow:0 14px 30px rgba(15,23,42,.08);display:grid;place-items:center;text-align:center;font-size:10px;font-weight:950;color:var(--brand);padding:8px}.agent-node i{font-size:18px;display:block;margin-bottom:4px}.agent-line{position:absolute;height:2px;background:rgba(19,40,93,.13);transform-origin:left}.approval-success{background:#ECFDF3!important;border-color:#ABEFC6!important}.approval-success .agent-decision-title:after{content:" • Approved";color:#067647}.agent-chip-inline{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:900;border-radius:999px;padding:5px 8px;background:#F2ECFF;color:#6941C6;white-space:nowrap}.agent-chip-inline i{font-size:12px}.table-agent-cell{min-width:138px}.task-status-toast{position:fixed;right:28px;bottom:110px;background:#101828;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 18px 45px rgba(15,23,42,.22);z-index:1060;font-size:12px;font-weight:750;max-width:310px;display:none}.task-status-toast.show{display:block;animation:toastIn .18s ease}@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+    @media(max-width:991px){.agent-hero-inner{display:block}.agent-hero-mini{margin-top:14px}.agent-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.agent-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.floating-copilot{right:16px;bottom:16px}.floating-chat{right:-2px;width:370px;height:570px}.sidebar{transform:translateX(-105%)}.sidebar.open{transform:translateX(0)}.main{margin-left:0;width:100%;padding:14px}.mobile-menu{display:grid}.topbar{top:10px;border-radius:22px;align-items:flex-start}.search-box{display:none}.page-title{font-size:21px}.drawer{width:100%;right:-100%}.quality-grid{grid-template-columns:repeat(2,1fr)}.heatmap{grid-template-columns:96px repeat(4,160px);overflow-x:auto}.avatar-stack .d-none-mobile{display:none!important}}
+    @media(max-width:575px){.agent-strip,.agent-grid{grid-template-columns:1fr}.agent-hero{padding:16px;border-radius:22px}.agent-network{min-height:360px}.floating-copilot{right:12px;bottom:12px}.floating-label{display:none}.floating-copilot-cta{width:56px;height:56px;padding:0;justify-content:center}.floating-chat{position:fixed;left:12px;right:12px;bottom:82px;width:auto;height:min(560px,calc(100vh - 104px));border-radius:24px}.floating-msg{max-width:94%}.main{padding:10px}.topbar{padding:12px}.metric-card{min-height:128px}.metric-value{font-size:26px}.quality-grid{grid-template-columns:1fr}.panel-card{padding:14px}.page-title{font-size:19px}.page-subtitle{display:none}.copilot-shell{display:block}.chat-panel{height:590px}.mini-stat-grid{grid-template-columns:1fr}.brand-box{padding-top:8px}.sidebar{width:282px}.table-responsive{border-radius:18px}.drawer-head,.drawer-body{padding:18px}.msg{max-width:94%}}
+  </style>
+</head>
+<body>
+  <div class="mobile-backdrop" id="mobileBackdrop"></div>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-box">
+        <div class="brand-logo">CO</div>
+        <div>
+          <div class="brand-title">CareOps<br/>Command Centre</div>
+          <div class="brand-sub">Scottish care assurance & operations portal</div>
+        </div>
+      </div>
+      <div class="nav-scroll" id="navScroll"></div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="d-flex align-items-center gap-3">
+          <button class="icon-btn mobile-menu" id="mobileMenuBtn" aria-label="Open navigation"><i class="bi bi-list"></i></button>
+          <div>
+            <div class="page-kicker" id="pageKicker">CareOps AI</div>
+            <h1 class="page-title" id="pageTitle">Command Centre</h1>
+            <p class="page-subtitle" id="pageSubtitle">Real-time assurance across care quality, staffing, immigration, evidence and operations.</p>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <div class="search-box">
+            <i class="bi bi-search"></i>
+            <input id="globalSearch" class="form-control" placeholder="Search residents, staff, risks, reports..." />
+          </div>
+          <button class="icon-btn" data-bs-toggle="modal" data-bs-target="#briefingModal" title="Daily briefing"><i class="bi bi-stars"></i></button>
+          <button class="icon-btn" title="Notifications" onclick="openDrawer('Critical notifications','11 items require leadership attention','notification')"><i class="bi bi-bell"></i></button>
+          <div class="avatar-stack d-none-mobile">
+            <div class="mini-avatar">AM</div>
+          </div>
+        </div>
+      </header>
+      <section class="content" id="appContent"></section>
+    </main>
+  </div>
+
+
+  <div class="floating-copilot" id="floatingCopilot">
+    <section class="floating-chat" id="floatingChat" aria-hidden="true" aria-label="CareOps Copilot chat">
+      <div class="floating-chat-head">
+        <div>
+          <h2 class="floating-chat-title"><i class="bi bi-robot me-2"></i>CareOps Agent Copilot</h2>
+          <div class="floating-chat-sub">Ask the specialist agents to analyse, recommend and prepare approval-ready actions.</div>
+          <div class="floating-status"><i class="bi bi-shield-check"></i> Human approval required for sensitive actions</div>
+        </div>
+        <div class="floating-chat-actions">
+          <button class="floating-chat-icon" type="button" onclick="minimiseFloatingCopilot()" aria-label="Minimise Copilot"><i class="bi bi-dash-lg"></i></button>
+          <button class="floating-chat-icon" type="button" onclick="closeFloatingCopilot()" aria-label="Close Copilot"><i class="bi bi-x-lg"></i></button>
+        </div>
+      </div>
+      <div class="floating-suggestions">
+        <button type="button" onclick="useFloatingPrompt('What are today’s top risks?')">Top risks</button>
+        <button type="button" onclick="useFloatingPrompt('Are we inspection-ready?')">Inspection readiness</button>
+        <button type="button" onclick="useFloatingPrompt('Which sponsored workers need attention?')">Immigration</button>
+        <button type="button" onclick="useFloatingPrompt('Why did agency cost increase?')">Finance</button>
+      </div>
+      <div class="floating-chat-body" id="floatingChatBody">
+        <div class="floating-msg floating-msg-ai"><strong>CareOps Copilot</strong><br/>Good morning. I’m the orchestration layer for all CareOps agents. Ask me to review rota gaps, sponsor risks, resident care signals, policy evidence, finance pressure or approval-ready tasks.</div>
+      </div>
+      <div class="floating-chat-input">
+        <input id="floatingChatInput" placeholder="Ask an agent to review or prepare an action..." onkeydown="if(event.key==='Enter') sendFloatingChat()" />
+        <button class="btn btn-brand" type="button" onclick="sendFloatingChat()" aria-label="Send message"><i class="bi bi-send"></i></button>
+      </div>
+    </section>
+    <button class="floating-copilot-cta" id="floatingCopilotBtn" type="button" onclick="toggleFloatingCopilot()" aria-label="Open CareOps Copilot">
+      <span class="float-pulse"></span>
+      <i class="bi bi-robot"></i>
+      <span class="floating-label">Ask Agents</span>
+    </button>
+  </div>
+
+  <div class="task-status-toast" id="taskToast">Action completed</div>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-head">
+      <div>
+        <h2 class="drawer-title" id="drawerTitle">Detail</h2>
+        <div class="drawer-sub" id="drawerSub">Review evidence and suggested actions</div>
+      </div>
+      <button class="icon-btn" onclick="closeDrawer()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <div class="modal fade" id="briefingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <h5 class="modal-title">AI Daily Leadership Briefing</h5>
+            <div class="text-muted small">Generated from rota, HR, resident care, immigration, evidence and finance signals.</div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="ai-brief mb-3">
+            <div class="ai-brief-title"><i class="bi bi-stars me-2"></i>Thursday, 4 June 2026 briefing</div>
+            <p>Today the home is operationally stable but requires leadership attention across staffing, care planning and sponsor compliance. Highest risks are night-shift senior coverage in Unit B, three care-plan reviews overdue after health changes, one sponsored-worker absence approaching the SMS review threshold, and two incident follow-ups missing evidence.</p>
+            <div class="ai-actions">
+              <span class="ai-action" onclick="navigateTo('risk')" data-bs-dismiss="modal">Open action centre</span>
+              <span class="ai-action" onclick="navigateTo('staffing')" data-bs-dismiss="modal">Review staffing</span>
+              <span class="ai-action" onclick="navigateTo('immigration')" data-bs-dismiss="modal">Check immigration risk</span>
+            </div>
+          </div>
+          <div class="row g-3">
+            <div class="col-md-4"><div class="detail-block"><div class="detail-label">Critical items</div><div class="detail-value fs-4 fw-black">11</div></div></div>
+            <div class="col-md-4"><div class="detail-block"><div class="detail-label">Evidence readiness</div><div class="detail-value fs-4 fw-black">78%</div></div></div>
+            <div class="col-md-4"><div class="detail-block"><div class="detail-label">Safe staffing risk</div><div class="detail-value fs-4 fw-black text-warning">Medium</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="reportModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="reportModalTitle">Generate report</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="reportModalBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    const navGroups = [
+      {label:'Leadership',items:[
+        {id:'command',icon:'bi-grid-1x2-fill',title:'Command Centre',dot:true,subtitle:'Operational health'},
+        {id:'agents',icon:'bi-cpu-fill',title:'Agent Hub',dot:true,subtitle:'Department agents'},
+        {id:'risk',icon:'bi-lightning-charge-fill',title:'Risk & Actions',dot:true,subtitle:'Work queue'},
+        {id:'reports',icon:'bi-file-earmark-bar-graph-fill',title:'Reports & Board Pack',subtitle:'Export packs'}
+      ]},
+      {label:'Care assurance',items:[
+        {id:'readiness',icon:'bi-shield-check',title:'Care Inspectorate Readiness',subtitle:'Scottish framework'},
+        {id:'residents',icon:'bi-people-fill',title:'Residents',subtitle:'Care intelligence'},
+        {id:'planning',icon:'bi-clipboard2-pulse-fill',title:'Care Planning',subtitle:'Reviews & outcomes'},
+        {id:'incidents',icon:'bi-exclamation-triangle-fill',title:'Incidents & Complaints',dot:true,subtitle:'Notifications'}
+      ]},
+      {label:'Workforce',items:[
+        {id:'staffing',icon:'bi-calendar2-week-fill',title:'Staffing & Rota',dot:true,subtitle:'Safe staffing'},
+        {id:'hr',icon:'bi-person-vcard-fill',title:'HR Compliance',subtitle:'PVG, registration, onboarding'},
+        {id:'training',icon:'bi-mortarboard-fill',title:'Training',subtitle:'Competency matrix'},
+        {id:'immigration',icon:'bi-passport-fill',title:'Immigration',dot:true,subtitle:'Sponsor duties'}
+      ]},
+      {label:'Operations',items:[
+        {id:'policies',icon:'bi-folder-check',title:'Policies & Evidence',subtitle:'Audit packs'},
+        {id:'finance',icon:'bi-cash-coin',title:'Finance',subtitle:'Cost pressure'},
+        {id:'copilot',icon:'bi-robot',title:'Agent Copilot',subtitle:'Ask CareOps'},
+        {id:'integrations',icon:'bi-plug-fill',title:'Integrations',subtitle:'Data connectors'}
+      ]}
+    ];
+
+        const pageMeta = {
+      command:['CareOps AI','Command Centre','Real-time assurance across care quality, staffing, immigration, evidence and operations.'],
+      agents:['Agentic platform','Agent Hub','Specialist AI agents for each care-home department, workflow and approval process.'],
+      risk:['Action intelligence','Risk & Action Centre','Turn fragmented data into agent-generated, owned and evidence-linked actions.'],
+      readiness:['Scottish assurance','Care Inspectorate Readiness','Mapped to wellbeing, leadership, staff team, setting and care planning evidence.'],
+      residents:['Resident intelligence','Residents','Resident-level risk, transitional care, wellbeing signals and evidence history.'],
+      planning:['Care outcomes','Care Planning','Care-plan reviews, personal outcomes, changes in need and family/professional involvement.'],
+      staffing:['Safe staffing','Staffing & Rota','Real-time coverage, skill mix, dependency, agency usage, absence and ShiftSense agent actions.'],
+      hr:['Workforce compliance','HR Compliance','PVG, professional registration, right-to-work, onboarding, supervision and contract readiness.'],
+      immigration:['Sponsor assurance','Immigration Compliance','Sponsored-worker records, right-to-work evidence, SMS triggers and VisaGuard audit packs.'],
+      training:['Competency','Training Matrix','Mandatory training, refresher deadlines, role readiness and shift-level skill coverage.'],
+      incidents:['Safety learning','Incidents & Complaints','Incident, complaint, safeguarding and notification workflows with SafeSignal evidence timelines.'],
+      policies:['Evidence governance','Policies & Evidence','Policy reviews, acknowledgements, linked evidence and PolicyVault inspection-ready packs.'],
+      finance:['Operational finance','Finance & Occupancy','Occupancy, agency cost, payroll variance, resident cost and CostWise financial pressure.'],
+      reports:['Governance reporting','Reports & Board Pack','Generate leadership, inspection, immigration, staffing and finance reports.'],
+      copilot:['Conversational agents','Agent Copilot','Ask specialist agents to analyse, prepare and route approval-ready actions.'],
+      integrations:['Data layer','Integrations','Connect rota, HR, payroll, care records, finance, document and training systems.']
+    };
+
+        const risks = [
+      {id:1,title:'Night-shift senior coverage below required skill mix',domain:'Safe Staffing',agent:'shift',risk:'high',due:'Today 18:00',owner:'Care Manager',source:'Rota + Dependency',desc:'Unit B has high resident dependency tonight with only one senior carer currently confirmed. Medication and escalation coverage may be insufficient.'},
+      {id:2,title:'Sponsored worker absence approaching SMS review threshold',domain:'Immigration',agent:'visa',risk:'high',due:'Tomorrow',owner:'HR Lead',source:'Attendance + HR',desc:'A sponsored worker has 8 consecutive unauthorised absence days. Manager should verify contact attempts and evidence before threshold is reached.'},
+      {id:3,title:'Three care plans overdue after recent health-status changes',domain:'Care Planning',agent:'care',risk:'med',due:'2 days',owner:'Nurse Lead',source:'Care Records',desc:'Recent hospital discharge and medication changes have not been reflected in three active care plans.'},
+      {id:4,title:'Two incident follow-ups missing evidence',domain:'Incidents',agent:'signal',risk:'med',due:'This week',owner:'Quality Lead',source:'Incident Log',desc:'Root-cause notes are present but family communication and corrective action evidence are incomplete.'},
+      {id:5,title:'PVG confirmation missing for new starter',domain:'HR Compliance',agent:'people',risk:'high',due:'Before start',owner:'HR Lead',source:'Onboarding',desc:'New care assistant cannot begin regulated work until PVG confirmation is recorded and approved.'},
+      {id:6,title:'Medication training renewal due for five carers',domain:'Training',agent:'skill',risk:'med',due:'14 days',owner:'Training Lead',source:'LMS',desc:'Five carers need refresher training. Two are scheduled for medication-support shifts next week.'},
+      {id:7,title:'Agency cost 22% above monthly baseline',domain:'Finance',agent:'cost',risk:'med',due:'Month end',owner:'Operations Director',source:'Payroll + Rota',desc:'Agency use is concentrated in Unit C and night shifts. Training and absence gaps are driving spend.'},
+      {id:8,title:'Policy acknowledgement gap for adult protection update',domain:'Policies',agent:'policy',risk:'low',due:'7 days',owner:'Quality Lead',source:'Policy Library',desc:'11 staff have not acknowledged the latest adult protection policy update.'}
+    ];
+
+        const residents = [
+      {name:'Margaret Wilson',unit:'Unit A',age:84,risk:'High',reason:'Post-discharge care plan review overdue',dependency:'High',carePlan:'Overdue',meds:'Change recorded',family:'Updated yesterday'},
+      {name:'Robert McLean',unit:'Unit B',age:79,risk:'Medium',reason:'Two falls in 30 days',dependency:'Medium',carePlan:'Due in 5 days',meds:'No exception',family:'Call scheduled'},
+      {name:'Aisha Khan',unit:'Unit C',age:68,risk:'Medium',reason:'Nutrition intake declining',dependency:'Medium',carePlan:'Current',meds:'No exception',family:'Updated Friday'},
+      {name:'Ewan Fraser',unit:'Unit B',age:91,risk:'High',reason:'Night observation increased',dependency:'Very high',carePlan:'Review today',meds:'Exception open',family:'Needs update'},
+      {name:'Jean Campbell',unit:'Unit D',age:87,risk:'Low',reason:'Stable',dependency:'Low',carePlan:'Current',meds:'No exception',family:'Updated weekly'}
+    ];
+
+    const staff = [
+      {name:'Anita Patel',role:'Senior Carer',unit:'Unit B',shift:'Night',sssc:'Registered',pvg:'Confirmed',training:'92%',status:'Available',immigration:'Sponsored'},
+      {name:'James Murray',role:'Care Assistant',unit:'Unit A',shift:'Morning',sssc:'Registered',pvg:'Confirmed',training:'86%',status:'Available',immigration:'Citizen/settled'},
+      {name:'Grace Mensah',role:'Care Assistant',unit:'Unit C',shift:'Late',sssc:'Action due',pvg:'Confirmed',training:'72%',status:'Available',immigration:'Sponsored'},
+      {name:'Liam Scott',role:'Nurse',unit:'Unit D',shift:'Night',sssc:'NMC-linked',pvg:'Confirmed',training:'94%',status:'Available',immigration:'Citizen/settled'},
+      {name:'Ravi Kumar',role:'Care Assistant',unit:'Unit B',shift:'Night',sssc:'Registered',pvg:'Confirmed',training:'78%',status:'Unauthorised absence',immigration:'Sponsored'}
+    ];
+
+    const sponsoredWorkers = [
+      {name:'Ravi Kumar',role:'Care Assistant',visa:'Expires 18 Sep 2026',rtw:'Follow-up due',salary:'April missing',absence:'8 days',sms:'Watch',risk:'High'},
+      {name:'Grace Mensah',role:'Care Assistant',visa:'Expires 14 Feb 2027',rtw:'Complete',salary:'Current',absence:'0 days',sms:'None',risk:'Medium'},
+      {name:'Mina Joseph',role:'Senior Carer',visa:'Expires 02 Dec 2026',rtw:'Complete',salary:'Current',absence:'1 day',sms:'None',risk:'Low'},
+      {name:'Tenzin Dorji',role:'Care Assistant',visa:'Expires 22 Jul 2026',rtw:'Renewal check',salary:'Current',absence:'0 days',sms:'None',risk:'Medium'}
+    ];
+
+    const policies = [
+      {name:'Adult Support & Protection',owner:'Quality Lead',review:'Due in 21 days',ack:'82%',evidence:'Linked to incidents and training',risk:'Medium'},
+      {name:'Medication Management',owner:'Nurse Lead',review:'Current',ack:'94%',evidence:'Linked to MAR exceptions',risk:'Low'},
+      {name:'Safe Staffing Escalation',owner:'Registered Manager',review:'Due in 45 days',ack:'88%',evidence:'Linked to rota risk',risk:'Medium'},
+      {name:'Sponsor Licence Records',owner:'HR Lead',review:'Current',ack:'76%',evidence:'Linked to worker audit pack',risk:'Medium'},
+      {name:'Complaints & Learning',owner:'Quality Lead',review:'Overdue',ack:'69%',evidence:'Linked to complaints log',risk:'High'}
+    ];
+
+
+
+    const agents = {
+      shift:{name:'ShiftSense',full:'ShiftSense Rota Agent',icon:'bi-calendar2-check',role:'Detects rota gaps, skill-mix risk and safe staffing actions.',domain:'Staffing & Rota',status:'Live',confidence:94,color:'agent-live',sources:['Rota','Attendance','Dependency','Training']},
+      care:{name:'CareCompass',full:'CareCompass Resident Agent',icon:'bi-heart-pulse',role:'Monitors resident risk, post-discharge needs and care-plan triggers.',domain:'Residents & Care Planning',status:'Live',confidence:88,color:'agent-live',sources:['Care records','Care plans','MAR','Incidents']},
+      visa:{name:'VisaGuard',full:'VisaGuard Sponsor Agent',icon:'bi-passport',role:'Tracks sponsored-worker evidence, RTW, salary, absence and SMS triggers.',domain:'Immigration',status:'Watch',confidence:91,color:'agent-watch',sources:['HR','Attendance','Payroll','Documents']},
+      people:{name:'PeoplePulse',full:'PeoplePulse HR Agent',icon:'bi-person-vcard',role:'Checks onboarding, PVG, professional registration, contracts and start readiness.',domain:'HR Compliance',status:'Live',confidence:89,color:'agent-live',sources:['HRIS','PVG','Registration','RTW']},
+      skill:{name:'SkillSync',full:'SkillSync Training Agent',icon:'bi-mortarboard',role:'Maps training, competency and refresher gaps to live shifts.',domain:'Training',status:'Watch',confidence:86,color:'agent-watch',sources:['LMS','Rota','Roles','Policies']},
+      inspect:{name:'InspectReady',full:'InspectReady Assurance Agent',icon:'bi-shield-check',role:'Maps evidence to Scottish quality framework and inspection readiness.',domain:'Care Inspectorate Readiness',status:'Live',confidence:84,color:'agent-live',sources:['Evidence','Policies','Care quality','Actions']},
+      signal:{name:'SafeSignal',full:'SafeSignal Incident Agent',icon:'bi-exclamation-triangle',role:'Reviews incidents, complaints, safeguarding signals and notification readiness.',domain:'Incidents & Complaints',status:'Watch',confidence:82,color:'agent-watch',sources:['Incidents','Complaints','Care records','Policies']},
+      policy:{name:'PolicyVault',full:'PolicyVault Evidence Agent',icon:'bi-folder-check',role:'Manages policy review, acknowledgements and evidence-pack completeness.',domain:'Policies & Evidence',status:'Live',confidence:87,color:'agent-live',sources:['Documents','Acknowledgements','Evidence','Audit packs']},
+      cost:{name:'CostWise',full:'CostWise Finance Agent',icon:'bi-cash-coin',role:'Connects agency cost, occupancy, overtime and payroll variance to operational causes.',domain:'Finance',status:'Live',confidence:81,color:'agent-live',sources:['Payroll','Finance','Rota','Occupancy']},
+      brief:{name:'BoardBrief',full:'BoardBrief Reporting Agent',icon:'bi-file-earmark-bar-graph',role:'Generates daily briefings, board packs and export-ready management summaries.',domain:'Reports',status:'Live',confidence:90,color:'agent-live',sources:['All domains','Actions','Evidence','Approvals']}
+    };
+
+    const pageAgents = {
+      command:['shift','care','visa','inspect'],
+      agents:['shift','care','visa','people'],
+      risk:['shift','visa','care','signal'],
+      readiness:['inspect','policy','signal','skill'],
+      residents:['care','signal','skill','brief'],
+      planning:['care','inspect','policy','brief'],
+      staffing:['shift','skill','people','cost'],
+      hr:['people','visa','skill','policy'],
+      immigration:['visa','people','brief','policy'],
+      training:['skill','shift','people','inspect'],
+      incidents:['signal','care','policy','inspect'],
+      policies:['policy','inspect','signal','brief'],
+      finance:['cost','shift','skill','brief'],
+      reports:['brief','inspect','visa','cost'],
+      copilot:['brief','shift','visa','care'],
+      integrations:['brief','shift','visa','policy']
+    };
+
+    const charts = {};
+    function destroyCharts(){Object.values(charts).forEach(c=>{try{c.destroy()}catch(e){}}); Object.keys(charts).forEach(k=>delete charts[k]);}
+    function chart(id,type,data,options={}){
+      const el=document.getElementById(id); if(!el || typeof Chart==='undefined') return;
+      charts[id]=new Chart(el,{type,data,options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,labels:{usePointStyle:true,boxWidth:8,font:{size:11}}},tooltip:{backgroundColor:'#101828',padding:12,titleFont:{size:12},bodyFont:{size:12}}},scales:type==='doughnut'||type==='pie'||type==='polarArea'?{}:{x:{grid:{display:false},ticks:{font:{size:11},color:'#667085'}},y:{grid:{color:'#EEF2F6'},ticks:{font:{size:11},color:'#667085'}}},...options}});
+    }
+
+    function renderNav(){
+      const nav=document.getElementById('navScroll');
+      nav.innerHTML=navGroups.map(g=>`<div class="nav-section">${g.label}</div>${g.items.map(item=>`<button class="nav-item-btn" data-page="${item.id}" onclick="navigateTo('${item.id}')"><i class="bi ${item.icon}"></i><span>${item.title}</span>${item.dot?'<span class="pill-dot"></span>':''}</button>`).join('')}`).join('');
+    }
+
+    function setActive(page){
+      document.querySelectorAll('.nav-item-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+      const meta=pageMeta[page]||pageMeta.command;
+      document.getElementById('pageKicker').textContent=meta[0];
+      document.getElementById('pageTitle').textContent=meta[1];
+      document.getElementById('pageSubtitle').textContent=meta[2];
+    }
+
+    function navigateTo(page){
+      location.hash=page;
+      renderPage(page);
+      closeMobileNav();
+    }
+
+    function riskChip(r){
+      const m={High:'chip-red',Medium:'chip-amber',Low:'chip-green','Critical':'chip-red'};
+      return `<span class="chip ${m[r]||'chip-grey'}">${r}</span>`;
+    }
+    function dot(r){return `<span class="risk-dot ${r==='high'?'risk-high':r==='med'?'risk-med':r==='low'?'risk-low':'risk-info'}"></span>`}
+    function statusChip(s){
+      const v=(s||'').toLowerCase();
+      if(v.includes('overdue')||v.includes('missing')||v.includes('blocked')||v.includes('high')||v.includes('unauthorised')) return `<span class="chip chip-red">${s}</span>`;
+      if(v.includes('due')||v.includes('watch')||v.includes('medium')||v.includes('action')||v.includes('renewal')||v.includes('follow')) return `<span class="chip chip-amber">${s}</span>`;
+      if(v.includes('complete')||v.includes('registered')||v.includes('confirmed')||v.includes('current')||v.includes('available')||v.includes('low')) return `<span class="chip chip-green">${s}</span>`;
+      return `<span class="chip chip-grey">${s}</span>`;
+    }
+
+    function metric(label,value,note,trend,cls='trend-info',icon='bi-activity'){
+      return `<div class="metric-card"><div class="metric-label"><i class="bi ${icon}"></i>${label}</div><div class="metric-value">${value}</div><div class="metric-note">${note}</div><span class="mini-trend ${cls}">${trend}</span></div>`;
+    }
+
+    function commandPage(){
+      return `${leadershipBriefing()}
+      <div class="row g-3 mb-3">
+        <div class="col-xl-3 col-md-6">${metric('Overall home health','82%','Stable but active leadership attention needed.','↑ 4% vs last week','trend-good','bi-heart-pulse')}</div>
+        <div class="col-xl-3 col-md-6">${metric('Agent actions','27','Signals converted into workflow-ready actions.','9 awaiting approval','trend-info','bi-cpu')}</div>
+        <div class="col-xl-3 col-md-6">${metric('Safe staffing risk','Medium','Tonight has skill-mix pressure in Unit B.','2 rota gaps','trend-warn','bi-calendar2-week')}</div>
+        <div class="col-xl-3 col-md-6">${metric('Immigration actions','3','Sponsored-worker documents and absence review required.','1 high risk','trend-risk','bi-passport')}</div>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-xl-8">
+          <div class="panel-card h-100">
+            <div class="card-head">
+              <div><h3 class="section-title">What agents are doing right now</h3><p class="section-sub">Live workstream view showing active detections, prepared actions, human approvals and evidence logging.</p></div>
+              <button class="btn btn-soft" onclick="navigateTo('agents')">Open Agent Hub</button>
+            </div>
+            ${agentActivityCard('ShiftSense found a Unit B night-shift gap','90% shifts are filled after one unplanned leave. It ranked Anita Patel first and James Murray as backup using availability, rest hours, medication training and senior cover.','shift','Ready for approval','agent-status-ready','Approve cover','agentLiveShift')}
+            ${agentActivityCard('VisaGuard is watching a sponsored-worker absence','8 consecutive unauthorised absence days detected. It is preparing an evidence note and will ask HR to decide whether SMS reporting is needed if the threshold is reached.','visa','Watching threshold','agent-status-watch','Review evidence','agentLiveVisa')}
+            ${agentActivityCard('CareCompass prepared care-plan review tasks','Three residents have overdue care-plan updates after discharge, medication change or falls. Nurse sign-off checklist is ready.','care','Draft tasks ready','agent-status-draft','Assign nurse lead','agentLiveCare')}
+            ${agentActivityCard('PolicyVault found acknowledgement gaps','Adult protection policy update has 11 missing staff acknowledgements. Reminder batch is ready for manager approval.','policy','Needs review','agent-status-review','Approve reminders','agentLivePolicy')}
+          </div>
+        </div>
+        <div class="col-xl-4"><div class="panel-card h-100"><div class="card-head"><div><h3 class="section-title">Today’s risk mix</h3><p class="section-sub">Open items by domain</p></div><span class="chip chip-red">11 open</span></div><div class="canvas-wrap small"><canvas id="riskMixChart"></canvas></div></div></div>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-12"><div class="panel-card"><div class="card-head"><div><h3 class="section-title">Scottish care assurance framework</h3><p class="section-sub">Mapped to Care Inspectorate-style domains and Health and Social Care Standards principles.</p></div><button class="btn btn-soft" onclick="navigateTo('readiness')">Open readiness</button></div><div class="quality-grid">
+          ${quality('Wellbeing & outcomes','78%','Resident outcomes, dignity, wellbeing, nutrition, activities and personal support.','bi-heart-pulse','chip-amber')}
+          ${quality('Leadership & governance','72%','Improvement plans, learning, supervision, evidence and manager accountability.','bi-diagram-3','chip-amber')}
+          ${quality('Staff team & safe staffing','81%','Skill mix, staffing risk, professional registration/PVG, training and workforce planning.','bi-people','chip-blue')}
+          ${quality('Setting & environment','87%','Safety checks, infection prevention, equipment, maintenance and environment.','bi-building-check','chip-green')}
+          ${quality('Care planning','69%','Personal plans, reviews after changes, family/professional involvement and evidence.','bi-clipboard2-pulse','chip-red')}
+        </div></div></div>
+      </div>
+      <div class="row g-3">
+        <div class="col-xl-7"><div class="panel-card"><div class="card-head"><div><h3 class="section-title">Priority action queue</h3><p class="section-sub">Agent-ranked by resident safety, compliance exposure and operational urgency.</p></div><button class="btn btn-brand" onclick="navigateTo('risk')">Manage actions</button></div><div class="action-list">${risks.slice(0,6).map(actionRow).join('')}</div></div></div>
+        <div class="col-xl-5"><div class="panel-card mb-3"><div class="card-head"><div><h3 class="section-title">Operational trend</h3><p class="section-sub">30-day movement across core domains.</p></div></div><div class="canvas-wrap"><canvas id="trendChart"></canvas></div></div><div class="panel-card"><div class="card-head"><div><h3 class="section-title">Evidence completeness</h3><p class="section-sub">Audit pack readiness</p></div></div>${progressRows([['Care planning',69],['Staffing evidence',85],['Immigration audit',91],['Complaints evidence',62],['Policy governance',70]])}</div></div>
+      </div>`;
+    }
+    function leadershipBriefing(){return `<div class="command-briefing"><div class="command-briefing-inner"><div><div class="briefing-kicker"><i class="bi bi-stars"></i> Agentic command briefing</div><h2 class="briefing-title">Four decisions need leadership attention today.</h2><p class="briefing-sub">CareOps agents analysed rota, resident care, HR, immigration, policy, incident and finance signals overnight. The system has converted raw system data into approval-ready actions, evidence trails and recommended next steps.</p><div class="briefing-actions"><span class="briefing-btn" onclick="navigateTo('risk')">Review 11 actions</span><span class="briefing-btn" onclick="navigateTo('agents')">Open Agent Hub</span><span class="briefing-btn" onclick="openDrawer('Agent reasoning trail','How the briefing was generated from source-system evidence','ai')">View reasoning trail</span><span class="briefing-btn" onclick="navigateTo('reports')">Generate board pack</span></div></div><div class="briefing-priority-grid"><div class="briefing-priority"><div class="briefing-priority-top"><div class="briefing-priority-icon"><i class="bi bi-calendar2-week"></i></div><div class="briefing-priority-value">2</div></div><div class="briefing-priority-label">Rota gaps</div><div class="briefing-priority-note">ShiftSense has safe cover options ready for approval.</div></div><div class="briefing-priority"><div class="briefing-priority-top"><div class="briefing-priority-icon"><i class="bi bi-passport"></i></div><div class="briefing-priority-value">1</div></div><div class="briefing-priority-label">Sponsor risk</div><div class="briefing-priority-note">VisaGuard needs HR review before threshold escalation.</div></div><div class="briefing-priority"><div class="briefing-priority-top"><div class="briefing-priority-icon"><i class="bi bi-clipboard2-pulse"></i></div><div class="briefing-priority-value">3</div></div><div class="briefing-priority-label">Care plans</div><div class="briefing-priority-note">CareCompass drafted nurse review tasks.</div></div><div class="briefing-priority"><div class="briefing-priority-top"><div class="briefing-priority-icon"><i class="bi bi-file-earmark-check"></i></div><div class="briefing-priority-value">11</div></div><div class="briefing-priority-label">Policy gaps</div><div class="briefing-priority-note">PolicyVault prepared acknowledgement reminders.</div></div></div></div></div>`}
+    function agentActivityCard(title,desc,agentKey,status,statusCls,btn,id){const a=getAgent(agentKey);return `<div class="agent-work-card" id="${id}"><div class="agent-work-icon"><i class="bi ${a.icon}"></i></div><div><div class="agent-work-title">${title}</div><div class="agent-work-desc">${desc}</div><div class="agent-work-meta">${agentBadge(agentKey)}<span class="source-tag"><i class="bi bi-link-45deg me-1"></i>Evidence-linked</span><span class="source-tag"><i class="bi bi-person-check me-1"></i>Human approval</span></div></div><div class="agent-work-action"><span class="agent-work-status ${statusCls}">${status}</span><button class="btn btn-sm btn-brand w-100" onclick="approveAgentWorkflow('${id}','${a.name}')">${btn}</button></div></div>`}
+            function quality(name,score,desc,icon,chip){return `<div class="quality-card"><div class="domain-icon"><i class="bi ${icon}"></i></div><span class="chip ${chip}">${score}</span><div class="quality-name">${name}</div><div class="quality-desc">${desc}</div></div>`}
+    function actionRow(r){return `<div class="action-row" onclick="openRisk(${r.id})">${dot(r.risk)}<div class="flex-grow-1"><div class="d-flex justify-content-between gap-2"><p class="action-title">${r.title}</p><span class="chip ${r.risk==='high'?'chip-red':r.risk==='med'?'chip-amber':'chip-green'}">${r.domain}</span></div><div class="action-meta">${agentBadge(r.agent||'brief')} • Owner: ${r.owner} • Due: ${r.due} • Source: ${r.source}</div></div></div>`}
+    function progressRows(rows){return rows.map(([l,v])=>`<div class="mb-3"><div class="d-flex justify-content-between mb-1"><span class="small fw-bold">${l}</span><span class="small text-muted fw-bold">${v}%</span></div><div class="progress-thin"><div class="progress-fill" style="width:${v}%"></div></div></div>`).join('')}
+
+
+    function getAgent(key){return agents[key]||agents.brief}
+    function agentBadge(key){const a=getAgent(key);return `<span class="agent-chip-inline"><i class="bi ${a.icon}"></i>${a.name}</span>`}
+    function agentCard(key){const a=getAgent(key);return `<div class="agent-card" onclick="openAgent('${key}')"><div class="agent-top"><div class="agent-avatar"><i class="bi ${a.icon}"></i></div><span class="agent-pill ${a.color}">${a.status}</span></div><div class="agent-name">${a.name}</div><div class="agent-role">${a.role}</div><div class="agent-foot"><span class="agent-confidence">${a.confidence}% confidence</span><button class="btn btn-sm btn-soft" onclick="event.stopPropagation();openAgent('${key}')">Open</button></div></div>`}
+    function agentStrip(keys){return `<div class="agent-strip">${keys.map(agentCard).join('')}</div>`}
+    function agentHero(page){
+      if(page==='command') return '';
+      const keys=pageAgents[page]||pageAgents.command;
+      if(page==='agents'){
+        return `<div class="agent-hero agent-hub-hero"><div class="agent-hero-inner"><div><div class="agent-hero-title"><i class="bi bi-cpu me-2"></i>Agentic operations layer</div><p class="agent-hero-sub">Specialist department agents connect to existing systems, detect workflow gaps, prepare evidence-linked recommendations and route sensitive actions through a human approval gate.</p><div class="agent-hero-meta">${keys.map(k=>`<span class="agent-meta-pill"><i class="bi ${getAgent(k).icon}"></i>${getAgent(k).name}</span>`).join('')}<span class="agent-meta-pill"><i class="bi bi-person-check"></i>Human approval gate</span><span class="agent-meta-pill"><i class="bi bi-link-45deg"></i>Evidence-linked</span></div></div><div class="agent-hero-mini"><div class="agent-mini-num">10</div><div class="agent-mini-label">department agents active across staffing, care, compliance and finance</div></div></div></div>`;
+      }
+      return `<div class="agent-hero compact"><div class="agent-hero-inner"><div><div class="agent-hero-title"><i class="bi bi-cpu me-2"></i>Agentic operation layer</div><p class="agent-hero-sub">Relevant agents are quietly monitoring this workflow, preparing recommendations and keeping evidence trails ready for manager approval.</p><div class="agent-hero-meta">${keys.map(k=>`<span class="agent-meta-pill"><i class="bi ${getAgent(k).icon}"></i>${getAgent(k).name}</span>`).join('')}<span class="agent-meta-pill"><i class="bi bi-person-check"></i>Approval gated</span></div></div></div></div>`;
+    }
+    function agentTask(title,sub,agentKey,status='Ready',id='task'){const a=getAgent(agentKey);return `<div class="agent-task" id="${id}"><div class="agent-task-head"><div><div class="agent-task-title">${title}</div><div class="agent-task-sub">${sub}</div></div>${agentBadge(agentKey)}</div><div class="agent-decision-card"><div><div class="agent-decision-title">Recommended action prepared</div><div class="agent-decision-sub">${a.name} has linked source evidence and needs manager approval to execute.</div></div><button class="btn btn-sm btn-brand" onclick="approveAgentWorkflow('${id}','${a.name}')">Approve</button></div></div>`}
+    function approvalFlowCard(){return `<div class="agent-approval"><div class="d-flex justify-content-between gap-3 align-items-start"><div><h3 class="section-title mb-1">Agent workflow example: rota gap filled with approval</h3><p class="section-sub mb-0">ShiftSense detected 90% shift coverage after unplanned leave, identified two safe candidates and prepared the assignment. The admin approves before the rota system is updated.</p></div>${agentBadge('shift')}</div><div class="row g-3 mt-1"><div class="col-md-4"><div class="agent-step-row"><div class="agent-step-dot">1</div><div><div class="agent-step-title">Detect gap</div><div class="agent-step-meta">10% rota gap after unplanned leave in Unit B night shift.</div></div></div></div><div class="col-md-4"><div class="agent-step-row"><div class="agent-step-dot">2</div><div><div class="agent-step-title">Find safe cover</div><div class="agent-step-meta">Matched availability, training, rest hours and skill mix.</div></div></div></div><div class="col-md-4"><div class="agent-step-row"><div class="agent-step-dot">3</div><div><div class="agent-step-title">Ask approval</div><div class="agent-step-meta">Recommends Anita Patel first, James Murray as backup.</div></div></div></div></div><div class="agent-decision-card" id="rotaApproval"><div><div class="agent-decision-title">Assign Anita Patel to Unit B night shift?</div><div class="agent-decision-sub">Reason: senior cover + medication training current + lowest disruption to Unit A.</div></div><div class="d-flex gap-2"><button class="btn btn-sm btn-brand" onclick="approveAgentWorkflow('rotaApproval','ShiftSense')">Approve & assign</button><button class="btn btn-sm btn-soft" onclick="openDrawer('Alternative cover options','ShiftSense ranked available carers by skills, hours and compliance','staffEsc')">View options</button></div></div></div>`}
+    function showToast(msg){const t=document.getElementById('taskToast'); if(!t)return; t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2400)}
+    function approveAgentWorkflow(id,agentName){const el=document.getElementById(id); if(el){el.classList.add('approval-success'); const b=el.querySelector('button.btn-brand'); if(b){b.innerHTML='<i class="bi bi-check2-circle me-1"></i>Approved'; b.disabled=true;}} showToast(`${agentName} completed the approved workflow and logged evidence.`)}
+    function openAgent(key){const a=getAgent(key);openDrawer(a.full,`${a.domain} • ${a.status} • ${a.confidence}% confidence`,'agent',a)}
+    function agentsPage(){const keys=Object.keys(agents);return `<div class="row g-3 mb-3"><div class="col-xl-8"><div class="panel-card h-100"><div class="card-head"><div><h3 class="section-title">Agentic department coverage</h3><p class="section-sub">Each agent owns a department/workflow, reads connected systems, prepares actions and waits for human approval when needed.</p></div><span class="chip chip-purple"><i class="bi bi-cpu"></i> Agent platform</span></div><div class="agent-grid">${keys.map(agentCard).join('')}</div></div></div><div class="col-xl-4"><div class="panel-card h-100"><h3 class="section-title mb-2">Agent network</h3><p class="section-sub">Agents collaborate through shared evidence, action queues and approval logs.</p><div class="agent-network"><div class="agent-line" style="width:190px;left:100px;top:95px;transform:rotate(18deg)"></div><div class="agent-line" style="width:160px;left:118px;top:180px;transform:rotate(-18deg)"></div><div class="agent-line" style="width:150px;left:218px;top:140px;transform:rotate(32deg)"></div><div class="agent-node" style="left:132px;top:106px;background:#13285D;color:#fff"><i class="bi bi-robot"></i>Orchestrator</div><div class="agent-node" style="left:22px;top:42px"><i class="bi bi-calendar2-check"></i>Shift</div><div class="agent-node" style="right:28px;top:45px"><i class="bi bi-passport"></i>Visa</div><div class="agent-node" style="left:24px;bottom:40px"><i class="bi bi-heart-pulse"></i>Care</div><div class="agent-node" style="right:30px;bottom:42px"><i class="bi bi-cash-coin"></i>Cost</div></div></div></div></div><div class="row g-3 mb-3"><div class="col-xl-7"><div class="panel-card"><h3 class="section-title mb-3">Live agent workflow queue</h3>${agentTask('Approve rota cover for Unit B night shift','90% shifts filled. One unplanned leave created a 10% gap. ShiftSense has ranked two suitable carers.','shift','Ready','agentTaskShift')}${agentTask('Prepare SMS absence review note','VisaGuard detected 8 consecutive unauthorised absence days and missing April salary evidence.','visa','Watch','agentTaskVisa')}${agentTask('Generate Care Inspectorate evidence pack','InspectReady found weak evidence in care planning and complaints learning.','inspect','Ready','agentTaskInspect')}${agentTask('Send adult-protection policy acknowledgements','PolicyVault found 11 missing acknowledgements and prepared reminder messages.','policy','Ready','agentTaskPolicy')}</div></div><div class="col-xl-5"><div class="panel-card mb-3"><h3 class="section-title mb-3">Agent operating principles</h3><div class="detail-block"><div class="detail-label">Analyse</div><div class="detail-value">Agents read connected systems and detect gaps, risks, anomalies and due actions.</div></div><div class="detail-block"><div class="detail-label">Recommend</div><div class="detail-value">Agents explain why an action is needed and link the source evidence.</div></div><div class="detail-block"><div class="detail-label">Approve</div><div class="detail-value">Sensitive actions stay human-approved before assignment, reporting or external submission.</div></div></div><div class="panel-card"><h3 class="section-title mb-2">Current automation split</h3>${progressRows([['Auto-detected signals',94],['Human-approved actions',72],['Evidence-linked outputs',88],['Reports generated as drafts',91]])}</div></div></div><div class="row g-3"><div class="col-xl-8"><div class="panel-card"><div class="card-head"><div><h3 class="section-title">Department workflow coverage</h3><p class="section-sub">How each agent moves from signal to approved execution.</p></div></div><div class="table-responsive"><table class="table-clean"><thead><tr><th>Agent</th><th>Workflow owner</th><th>Detects</th><th>Prepares</th><th>Approval gate</th></tr></thead><tbody>${[['ShiftSense','Care Manager','Rota gaps, unsafe skill mix, agency pressure','Safe cover options and rota update','Manager approves shift change'],['VisaGuard','HR Lead','Visa expiry, RTW gaps, absence threshold, salary evidence','Audit pack and SMS review note','HR approves before external reporting'],['CareCompass','Nurse Lead','Care-plan overdue, post-discharge change, resident risk','Review checklist and task assignment','Nurse/manager approves care update'],['PolicyVault','Quality Lead','Policy review dates, acknowledgement gaps','Reminder batch and evidence pack','Quality lead approves release'],['CostWise','Operations Director','Agency cost, payroll variance, occupancy pressure','Cost explanation and corrective actions','Director approves action plan']].map(r=>`<tr><td>${agentBadge(r[0]==='ShiftSense'?'shift':r[0]==='VisaGuard'?'visa':r[0]==='CareCompass'?'care':r[0]==='PolicyVault'?'policy':'cost')}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('')}</tbody></table></div></div></div><div class="col-xl-4"><div class="panel-card h-100"><h3 class="section-title mb-3">Agent maturity view</h3>${progressRows([['Connected signals',86],['Recommendation quality',91],['Approval traceability',95],['Cross-agent collaboration',78],['Ready for production integration',72]])}</div></div></div>`}
+
+    function riskPage(){
+      const groups=[['Critical',risks.filter(r=>r.risk==='high')],['Due Today',risks.slice(0,3)],['This Week',risks.slice(3,7)],['Waiting Evidence',risks.slice(2,6)],['Completed',[{id:99,title:'Fire drill evidence uploaded',domain:'Setting',risk:'low',due:'Done',owner:'Maintenance Lead',source:'Safety log',desc:'Evidence received and attached.'}]]];
+      return `<div class="panel-card mb-3"><div class="d-flex flex-wrap justify-content-between gap-3 align-items-center"><div><h3 class="section-title">Action intelligence board</h3><p class="section-sub">Every card links a risk to evidence, ownership, suggested actions and escalation logic.</p></div><div class="quick-filter"><button class="active">All domains</button><button>Care</button><button>Staffing</button><button>Immigration</button><button>Finance</button></div></div></div><div class="kanban">${groups.map(([title,items])=>`<div class="kanban-col"><div class="kanban-head"><div class="kanban-title">${title}</div><div class="kanban-count">${items.length}</div></div>${items.map(taskCard).join('')}</div>`).join('')}</div>`;
+    }
+    function taskCard(r){return `<div class="task-card" onclick="${r.id===99?`openDrawer('Completed action','Fire drill evidence uploaded','completed')`:`openRisk(${r.id})`}"><div class="d-flex justify-content-between align-items-start gap-2 mb-2">${dot(r.risk)}<span class="chip ${r.risk==='high'?'chip-red':r.risk==='med'?'chip-amber':'chip-green'}">${r.domain}</span></div><div class="task-title">${r.title}</div><div class="small text-muted">${r.desc||''}</div><div class="task-foot"><span class="due"><i class="bi bi-clock me-1"></i>${r.due}</span><span class="source-tag">${r.source}</span></div></div>`}
+
+    function readinessPage(){return `<div class="row g-3 mb-3">
+      <div class="col-xl-3 col-md-6">${metric('Readiness score','74%','Mapped evidence across five Scottish assurance domains.','↑ 6% this month','trend-good','bi-shield-check')}</div>
+      <div class="col-xl-3 col-md-6">${metric('Missing evidence','38','Main gaps in complaints, care plans and policy acknowledgements.','12 high priority','trend-risk','bi-folder-x')}</div>
+      <div class="col-xl-3 col-md-6">${metric('Policies current','81%','Five policies require owner review within 45 days.','2 overdue','trend-warn','bi-folder-check')}</div>
+      <div class="col-xl-3 col-md-6">${metric('Improvement actions','23','Governance, staffing and care planning actions in progress.','7 due this week','trend-info','bi-arrow-repeat')}</div>
+    </div>
+    <div class="row g-3">
+      <div class="col-xl-7"><div class="panel-card"><div class="card-head"><div><h3 class="section-title">Assurance domains</h3><p class="section-sub">Click a domain to review gaps and evidence sources.</p></div></div><div class="accordion" id="readinessAcc">
+        ${domainAcc('Wellbeing & outcomes','78%','Resident dignity, nutrition, hydration, falls, activities, personal outcomes, family involvement.',['3 wellbeing trend reviews pending','2 nutrition flags require manager review','Activities evidence updated this week'])}
+        ${domainAcc('Leadership & governance','72%','Improvement plan, manager oversight, staff supervision, incident learning and complaint themes.',['Complaint learning evidence incomplete','Weekly manager review not signed','Supervision evidence 84% complete'])}
+        ${domainAcc('Staff team & safe staffing','81%','Safe staffing, skill mix, agency dependency, professional registration, PVG, training and staff support.',['Unit B night shift requires senior coverage review','Medication-trained staff low next Tuesday','SSSC action due for 1 worker'])}
+        ${domainAcc('Setting & environment','87%','Fire, infection prevention, equipment, maintenance, cleaning and environment checks.',['Maintenance log current','Fire drill evidence uploaded','Room 14 equipment check due'])}
+        ${domainAcc('Care planning','69%','Personal plans, changes in needs, reviews, professional input and family involvement.',['3 plans overdue after condition changes','1 family update missing','Post-discharge review due today'])}
+      </div></div></div>
+      <div class="col-xl-5"><div class="panel-card mb-3"><div class="card-head"><div><h3 class="section-title">Readiness radar</h3><p class="section-sub">Domain-level assurance health.</p></div></div><div class="canvas-wrap"><canvas id="readinessRadar"></canvas></div></div><div class="panel-card"><div class="card-head"><div><h3 class="section-title">Generate evidence pack</h3><p class="section-sub">AI assembles linked documents, gaps and manager notes.</p></div></div><button class="btn btn-brand w-100 mb-2" onclick="showReport('Care Inspectorate evidence pack')"><i class="bi bi-file-earmark-zip me-2"></i>Generate inspection pack</button><button class="btn btn-soft w-100" onclick="openDrawer('Evidence map','Trace every score back to source records','evidence')">View evidence map</button></div></div>
+    </div>`}
+    function domainAcc(title,score,desc,items){return `<div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#${title.replace(/\W/g,'')}"><span class="me-2 chip chip-blue">${score}</span>${title}</button></h2><div id="${title.replace(/\W/g,'')}" class="accordion-collapse collapse" data-bs-parent="#readinessAcc"><div class="accordion-body"><p class="small text-muted">${desc}</p><div class="action-list">${items.map(i=>`<div class="unit-pill"><span>${i}</span><button class="btn btn-sm btn-soft" onclick="openDrawer('${title}','${i}','domain')">Review</button></div>`).join('')}</div></div></div></div>`}
+
+    function residentsPage(){return `<div class="row g-3 mb-3"><div class="col-xl-8"><div class="panel-card"><div class="card-head"><div><h3 class="section-title">Resident risk register</h3><p class="section-sub">Resident-level intelligence without replacing the care-record system.</p></div><button class="btn btn-soft" onclick="openDrawer('Resident risk methodology','How CareOps scores resident risk','residentMethod')">Scoring logic</button></div><div class="table-responsive"><table class="table-clean"><thead><tr><th>Resident</th><th>Unit</th><th>Risk</th><th>Reason</th><th>Care plan</th><th>Medication</th><th></th></tr></thead><tbody>${residents.map(r=>`<tr><td><div class="person"><div class="person-avatar">${initials(r.name)}</div><div><div class="person-title">${r.name}</div><div class="person-sub">Age ${r.age} • ${r.dependency} dependency</div></div></div></td><td>${r.unit}</td><td>${riskChip(r.risk)}</td><td>${r.reason}</td><td>${statusChip(r.carePlan)}</td><td>${statusChip(r.meds)}</td><td><button class="btn btn-sm btn-soft" onclick="openResident('${r.name}')">Open</button></td></tr>`).join('')}</tbody></table></div></div></div><div class="col-xl-4"><div class="panel-card mb-3"><div class="card-head"><div><h3 class="section-title">Resident risk split</h3><p class="section-sub">Current residents by risk level</p></div></div><div class="canvas-wrap small"><canvas id="residentRiskChart"></canvas></div></div><div class="panel-card"><h3 class="section-title mb-2">Transitional care watchlist</h3><p class="section-sub mb-3">Post-hospital and post-treatment residents needing extra evidence.</p><div class="action-list"><div class="action-row" onclick="openResident('Margaret Wilson')">${dot('high')}<div><p class="action-title">Margaret Wilson</p><div class="action-meta">Post-discharge plan update and medication reconciliation required.</div></div></div><div class="action-row" onclick="openResident('Ewan Fraser')">${dot('med')}<div><p class="action-title">Ewan Fraser</p><div class="action-meta">Night observations increased, family update pending.</div></div></div></div></div></div></div>`}
+
+    function planningPage(){return `<div class="row g-3"><div class="col-xl-8"><div class="panel-card"><div class="card-head"><div><h3 class="section-title">Care-plan review workflow</h3><p class="section-sub">Tracks planned reviews, triggered reviews and evidence after changes in need.</p></div><button class="btn btn-brand" onclick="openDrawer('New care-plan review','AI-assisted review checklist','careReview')">Create review</button></div><div class="table-responsive"><table class="table-clean"><thead><tr><th>Resident</th><th>Trigger</th><th>Due</th><th>Family/pro input</th><th>Status</th><th></th></tr></thead><tbody>${[['Margaret Wilson','Hospital discharge + medication change','Today','Family updated, GP note pending','Overdue'],['Ewan Fraser','Night observation increase','Today','Family update missing','In review'],['Robert McLean','Two falls in 30 days','5 days','Physio requested','Due soon'],['Aisha Khan','Nutrition intake declining','7 days','Dietary review pending','Due soon'],['Jean Campbell','Routine review','21 days','Complete','Current']].map(row=>`<tr><td><div class="person"><div class="person-avatar">${initials(row[0])}</div><div class="person-title">${row[0]}</div></div></td><td>${row[1]}</td><td>${row[2]}</td><td>${row[3]}</td><td>${statusChip(row[4])}</td><td><button class="btn btn-sm btn-soft" onclick="openDrawer('${row[0]} care plan','${row[1]}','carePlan')">Review</button></td></tr>`).join('')}</tbody></table></div></div></div><div class="col-xl-4"><div class="panel-card mb-3"><h3 class="section-title mb-2">Outcome evidence</h3><p class="section-sub mb-3">Personal outcomes mapped to evidence quality.</p>${progressRows([['Personal goals',77],['Family involvement',68],['Clinical changes reflected',61],['Risk assessments',84],['Review sign-off',72]])}</div><div class="panel-card"><h3 class="section-title mb-3">Care-plan timeline</h3><div class="timeline"><div class="timeline-item"><div class="timeline-title">Medication change detected</div><div class="timeline-meta">Source: care record • Today 09:20</div></div><div class="timeline-item"><div class="timeline-title">AI triggered review checklist</div><div class="timeline-meta">Recommended: nurse sign-off</div></div><div class="timeline-item"><div class="timeline-title">Manager approval pending</div><div class="timeline-meta">Due by 18:00 today</div></div></div></div></div></div>`}
+
+    function staffingPage(){return `<div class="row g-3 mb-3"><div class="col-xl-3 col-md-6">${metric('Shift coverage','90%','One unplanned leave reduced coverage today.','10% gap','trend-warn','bi-calendar-check')}</div><div class="col-xl-3 col-md-6">${metric('Skill mix','Medium','Unit B needs senior/medication cover tonight.','1 approval pending','trend-risk','bi-person-check')}</div><div class="col-xl-3 col-md-6">${metric('Agent recommendation','2 carers','ShiftSense ranked safe cover options.','Ready to approve','trend-info','bi-cpu')}</div><div class="col-xl-3 col-md-6">${metric('Training fit','86%','Mandatory training coverage for scheduled shifts.','5 renewals','trend-info','bi-mortarboard')}</div></div>${approvalFlowCard()}<div class="row g-3 mt-0"><div class="col-xl-8"><div class="panel-card mb-3"><div class="card-head"><div><h3 class="section-title">Shift risk heatmap</h3><p class="section-sub">ShiftSense combines headcount, skills, senior cover and resident dependency.</p></div><button class="btn btn-soft" onclick="openDrawer('Staffing escalation','AI-recommended safe staffing actions','staffEsc')">Escalate</button></div><div class="heatmap"><div></div><div class="heat-cell heat-label">Unit A</div><div class="heat-cell heat-label">Unit B</div><div class="heat-cell heat-label">Unit C</div><div class="heat-cell heat-label">Unit D</div><div class="heat-cell heat-label">Morning</div><div class="heat-cell heat-good"><span class="heat-num">Good</span>6/6 staff</div><div class="heat-cell heat-warn"><span class="heat-num">Watch</span>5/6 staff</div><div class="heat-cell heat-good"><span class="heat-num">Good</span>7/7 staff</div><div class="heat-cell heat-good"><span class="heat-num">Good</span>5/5 staff</div><div class="heat-cell heat-label">Late</div><div class="heat-cell heat-good"><span class="heat-num">Good</span>6/6 staff</div><div class="heat-cell heat-warn"><span class="heat-num">Watch</span>Senior cover thin</div><div class="heat-cell heat-warn"><span class="heat-num">Watch</span>Agency heavy</div><div class="heat-cell heat-good"><span class="heat-num">Good</span>5/5 staff</div><div class="heat-cell heat-label">Night</div><div class="heat-cell heat-good"><span class="heat-num">Good</span>4/4 staff</div><div class="heat-cell heat-risk"><span class="heat-num">Risk</span>Senior gap</div><div class="heat-cell heat-warn"><span class="heat-num">Watch</span>Medication skill low</div><div class="heat-cell heat-good"><span class="heat-num">Good</span>4/4 staff</div></div></div><div class="panel-card"><div class="card-head"><div><h3 class="section-title">Staff roster intelligence</h3><p class="section-sub">Readiness combines rota, professional registration, PVG, training and availability.</p></div></div><div class="table-responsive"><table class="table-clean"><thead><tr><th>Staff</th><th>Shift</th><th>Registration</th><th>PVG</th><th>Training</th><th>Status</th><th>Agent view</th></tr></thead><tbody>${staff.map((s,i)=>`<tr><td><div class="person"><div class="person-avatar">${initials(s.name)}</div><div><div class="person-title">${s.name}</div><div class="person-sub">${s.role} • ${s.unit}</div></div></div></td><td>${s.shift}</td><td>${statusChip(s.sssc)}</td><td>${statusChip(s.pvg)}</td><td>${s.training}</td><td>${statusChip(s.status)}</td><td class="table-agent-cell">${i===0?agentBadge('shift'):i===2?agentBadge('skill'):agentBadge('people')}</td></tr>`).join('')}</tbody></table></div></div></div><div class="col-xl-4"><div class="panel-card mb-3"><h3 class="section-title mb-2">Agency and overtime trend</h3><div class="canvas-wrap small"><canvas id="agencyChart"></canvas></div></div><div class="panel-card"><h3 class="section-title mb-3">ShiftSense suggestions</h3><div class="action-list"><div class="action-row">${dot('high')}<div><p class="action-title">Assign Anita Patel to Unit B night shift</p><div class="action-meta">Senior cover + medication training current + lowest disruption.</div></div></div><div class="action-row">${dot('med')}<div><p class="action-title">Keep James Murray as backup option</p><div class="action-meta">Available and compliant, but Unit A coverage impact is higher.</div></div></div><div class="action-row">${dot('med')}<div><p class="action-title">Avoid Grace for medication-support shift</p><div class="action-meta">Medication refresher renewal pending.</div></div></div></div></div></div></div>`}
+
+        function hrPage(){return `<div class="row g-3"><div class="col-xl-8"><div class="panel-card"><div class="card-head"><div><h3 class="section-title">Onboarding and workforce compliance</h3><p class="section-sub">Can this person start work safely and compliantly?</p></div><button class="btn btn-brand" onclick="openDrawer('New starter readiness','AI checks documents, PVG, SSSC, RTW and training','onboarding')">Run readiness check</button></div><div class="table-responsive"><table class="table-clean"><thead><tr><th>Worker</th><th>Role</th><th>Right to work</th><th>PVG</th><th>SSSC</th><th>Induction</th><th>Start status</th></tr></thead><tbody>${[['Leah Morrison','Care Assistant','Complete','Missing','Application started','40%','Blocked: PVG missing'],['Omar Ali','Senior Carer','Complete','Confirmed','Registered','92%','Ready'],['Priya Shah','Care Assistant','Pending share code','Confirmed','Started','70%','Blocked: RTW'],['Mina Joseph','Senior Carer','Complete','Confirmed','Registered','100%','Ready']].map(r=>`<tr><td><div class="person"><div class="person-avatar">${initials(r[0])}</div><div class="person-title">${r[0]}</div></div></td><td>${r[1]}</td><td>${statusChip(r[2])}</td><td>${statusChip(r[3])}</td><td>${statusChip(r[4])}</td><td>${r[5]}</td><td>${statusChip(r[6])}</td></tr>`).join('')}</tbody></table></div></div></div><div class="col-xl-4"><div class="panel-card mb-3"><h3 class="section-title mb-2">Workforce readiness</h3>${progressRows([['PVG confirmed',88],['SSSC registered/started',91],['RTW evidence',82],['Contracts signed',96],['Induction complete',74]])}</div><div class="panel-card"><h3 class="section-title mb-3">Document rules</h3><div class="detail-block"><div class="detail-label">Human approval</div><div class="detail-value">AI can detect missing documents and prepare checklists, but start-work approval remains with HR/registered manager.</div></div><div class="detail-block"><div class="detail-label">Evidence first</div><div class="detail-value">Every status must link to the original document, date, owner and source system.</div></div></div></div></div>`}
+
+    function immigrationPage(){return `<div class="row g-3 mb-3"><div class="col-xl-3 col-md-6">${metric('Sponsored workers','24','Active sponsored workforce across care roles.','3 need review','trend-warn','bi-passport')}</div><div class="col-xl-3 col-md-6">${metric('Audit readiness','91%','Appendix D-style evidence mostly complete.','April salary gap','trend-info','bi-folder-check')}</div><div class="col-xl-3 col-md-6">${metric('SMS watchlist','1','Absence threshold risk requires review.','High priority','trend-risk','bi-send-exclamation')}</div><div class="col-xl-3 col-md-6">${metric('RTW follow-ups','4','Follow-up checks due within 60 days.','2 in July','trend-warn','bi-person-badge')}</div></div><div class="row g-3"><div class="col-xl-8"><div class="panel-card"><div class="card-head"><div><h3 class="section-title">Sponsored-worker compliance register</h3><p class="section-sub">Tracks visa, right-to-work, salary, absence, location and audit evidence.</p></div><button class="btn btn-brand" onclick="showReport('Sponsor licence audit pack')">Generate audit pack</button></div><div class="table-responsive"><table class="table-clean"><thead><tr><th>Worker</th><th>Role</th><th>Visa</th><th>RTW</th><th>Salary evidence</th><th>Absence</th><th>SMS</th><th>Risk</th></tr></thead><tbody>${sponsoredWorkers.map(w=>`<tr onclick="openWorker('${w.name}')" style="cursor:pointer"><td><div class="person"><div class="person-avatar">${initials(w.name)}</div><div class="person-title">${w.name}</div></div></td><td>${w.role}</td><td>${w.visa}</td><td>${statusChip(w.rtw)}</td><td>${statusChip(w.salary)}</td><td>${w.absence}</td><td>${statusChip(w.sms)}</td><td>${riskChip(w.risk)}</td></tr>`).join('')}</tbody></table></div></div></div><div class="col-xl-4"><div class="panel-card mb-3"><h3 class="section-title mb-2">Evidence pack completeness</h3>${progressRows([['Right-to-work evidence',94],['Salary and payslips',83],['Contract and hours',89],['Absence records',78],['Contact history',86]])}</div><div class="panel-card"><h3 class="section-title mb-3">SMS trigger logic</h3><div class="detail-block"><div class="detail-label">AI recommendation</div><div class="detail-value">CareOps prepares reporting notes and evidence, but does not submit through SMS without human approval.</div></div><button class="btn btn-soft w-100" onclick="openDrawer('SMS trigger review','Absence, role, salary and location changes requiring manager review','sms')">Open trigger list</button></div></div></div>`}
+
+    function trainingPage(){return `<div class="row g-3"><div class="col-xl-8"><div class="panel-card"><div class="card-head"><div><h3 class="section-title">Mandatory training matrix</h3><p class="section-sub">Links role-based competency to shift safety and resident needs.</p></div><button class="btn btn-brand" onclick="openDrawer('Schedule refresher training','AI suggests training sessions based on rota impact','training')">Schedule renewals</button></div><div class="table-responsive"><table class="table-clean"><thead><tr><th>Training</th><th>Required roles</th><th>Completion</th><th>Expiring</th><th>Shift impact</th><th>Status</th></tr></thead><tbody>${[['Medication Management','Senior carers, nurses, med support','88%','5','Unit B/C night cover','Due soon'],['Adult Support & Protection','All care staff','91%','3','Low immediate impact','Current'],['Moving & Handling','All care staff','84%','7','High dependency residents','Due soon'],['Infection Prevention','All staff','96%','1','No issue','Current'],['Dementia Care','Care staff Unit B/C','78%','6','Unit B high impact','Action due'],['Fire Safety','All staff','93%','2','Environment evidence','Current']].map(r=>`<tr><td class="fw-bold">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${statusChip(r[5])}</td></tr>`).join('')}</tbody></table></div></div></div><div class="col-xl-4"><div class="panel-card mb-3"><h3 class="section-title mb-2">Competency coverage</h3><div class="canvas-wrap small"><canvas id="trainingChart"></canvas></div></div><div class="panel-card"><h3 class="section-title mb-3">Training-to-rota risk</h3><div class="action-row">${dot('med')}<div><p class="action-title">Medication renewal affects next week’s Unit C rota</p><div class="action-meta">Reschedule or assign already-compliant staff.</div></div></div></div></div></div>`}
+
+    function incidentsPage(){return `<div class="row g-3"><div class="col-xl-8"><div class="panel-card"><div class="card-head"><div><h3 class="section-title">Incidents, complaints and safeguarding</h3><p class="section-sub">Structured workflows with root cause, evidence, notification review and learning.</p></div><button class="btn btn-brand" onclick="openDrawer('Log new incident','Guided incident and notification workflow','incidentNew')">Log incident</button></div><div class="table-responsive"><table class="table-clean"><thead><tr><th>Case</th><th>Type</th><th>Resident/unit</th><th>Status</th><th>Notification</th><th>Evidence</th><th></th></tr></thead><tbody>${[['INC-1042','Fall with minor injury','Robert McLean / Unit B','Follow-up open','Review required','76%'],['COM-221','Family complaint','Unit C','Acknowledged','Not required','42%'],['SAFE-018','Adult protection concern','Unit A','Manager review','Review required','58%'],['INC-1039','Medication exception','Ewan Fraser / Unit B','RCA pending','Not required','64%'],['OUT-009','Infection symptoms cluster','Unit D','Monitoring','Potential','81%']].map(r=>`<tr><td class="fw-bold">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${statusChip(r[3])}</td><td>${statusChip(r[4])}</td><td>${r[5]}</td><td><button class="btn btn-sm btn-soft" onclick="openDrawer('${r[0]}','${r[1]}','incident')">Open</button></td></tr>`).join('')}</tbody></table></div></div></div><div class="col-xl-4"><div class="panel-card mb-3"><h3 class="section-title mb-2">Incident trend</h3><div class="canvas-wrap small"><canvas id="incidentChart"></canvas></div></div><div class="panel-card"><h3 class="section-title mb-3">Learning loop</h3><div class="timeline"><div class="timeline-item"><div class="timeline-title">Incident logged</div><div class="timeline-meta">Capture details and immediate action</div></div><div class="timeline-item"><div class="timeline-title">AI notification review</div><div class="timeline-meta">Suggest whether external notification may be needed</div></div><div class="timeline-item"><div class="timeline-title">Root cause and action</div><div class="timeline-meta">Assign owner and due date</div></div><div class="timeline-item"><div class="timeline-title">Evidence and learning</div><div class="timeline-meta">Close loop with policy/training updates</div></div></div></div></div></div>`}
+
+    function policiesPage(){return `<div class="row g-3"><div class="col-xl-8"><div class="panel-card"><div class="card-head"><div><h3 class="section-title">Policy and evidence governance</h3><p class="section-sub">Connect policies to owners, review cycles, staff acknowledgement and source evidence.</p></div><button class="btn btn-brand" onclick="showReport('Policy and evidence pack')">Generate evidence pack</button></div><div class="table-responsive"><table class="table-clean"><thead><tr><th>Policy</th><th>Owner</th><th>Review</th><th>Acknowledgement</th><th>Evidence links</th><th>Risk</th></tr></thead><tbody>${policies.map(p=>`<tr onclick="openDrawer('${p.name}','Policy evidence and acknowledgement trail','policy')" style="cursor:pointer"><td class="fw-bold">${p.name}</td><td>${p.owner}</td><td>${statusChip(p.review)}</td><td>${p.ack}</td><td>${p.evidence}</td><td>${riskChip(p.risk)}</td></tr>`).join('')}</tbody></table></div></div></div><div class="col-xl-4"><div class="panel-card mb-3"><h3 class="section-title mb-2">Evidence completeness</h3>${progressRows([['Policy versions',92],['Staff acknowledgements',78],['Inspection links',72],['Sponsor links',88],['Incident links',64]])}</div><div class="panel-card"><h3 class="section-title mb-2">Evidence map preview</h3><div class="map-placeholder"><div class="map-line" style="width:160px;left:68px;top:82px;transform:rotate(20deg)"></div><div class="map-line" style="width:190px;left:185px;top:144px;transform:rotate(-16deg)"></div><div class="map-line" style="width:130px;left:90px;top:205px;transform:rotate(-35deg)"></div><div class="map-pin" style="left:70px;top:70px"></div><div class="map-pin" style="left:210px;top:130px;background:#2E90FA"></div><div class="map-pin" style="left:330px;top:100px;background:#12B76A"></div><div class="map-pin" style="left:115px;top:200px;background:#F79009"></div></div></div></div></div>`}
+
+    function financePage(){return `<div class="row g-3 mb-3"><div class="col-xl-3 col-md-6">${metric('Occupancy','93%','2 vacant rooms creating revenue pressure.','↓ 3% month','trend-warn','bi-house-check')}</div><div class="col-xl-3 col-md-6">${metric('Agency cost','£18.4k','22% above baseline this month.','High pressure','trend-risk','bi-cash-stack')}</div><div class="col-xl-3 col-md-6">${metric('Payroll variance','6.8%','Driven by overtime and agency substitution.','↑ 2.1%','trend-warn','bi-calculator')}</div><div class="col-xl-3 col-md-6">${metric('Cost/resident','£1,284','Weekly blended operating cost.','Stable','trend-info','bi-graph-up')}</div></div><div class="row g-3"><div class="col-xl-8"><div class="panel-card"><div class="card-head"><div><h3 class="section-title">Operational finance trend</h3><p class="section-sub">Connect cost pressure to staffing, training and occupancy signals.</p></div></div><div class="canvas-wrap"><canvas id="financeChart"></canvas></div></div></div><div class="col-xl-4"><div class="panel-card mb-3"><h3 class="section-title mb-3">Cost pressure drivers</h3><div class="action-list"><div class="action-row">${dot('high')}<div><p class="action-title">Agency spend concentrated in Unit C night shifts</p><div class="action-meta">Linked to sickness absence and medication training gap.</div></div></div><div class="action-row">${dot('med')}<div><p class="action-title">Occupancy drop affects projected revenue</p><div class="action-meta">Two vacant rooms open for 11 days.</div></div></div><div class="action-row">${dot('low')}<div><p class="action-title">Food and dietary cost within baseline</p><div class="action-meta">Special dietary requests managed within forecast.</div></div></div></div></div><div class="panel-card"><h3 class="section-title mb-2">Finance AI question</h3><button class="btn btn-soft w-100" onclick="openFloatingCopilot()">Ask: Why did agency cost increase?</button></div></div></div>`}
+
+    function reportsPage(){const reports=[['Daily operational briefing','Leadership summary for today’s top risks, actions and staffing pressure.','bi-sunrise','Daily'],['Weekly governance report','Care quality, staffing, incidents, complaints, policies and evidence movement.','bi-calendar-week','Weekly'],['Care Inspectorate readiness pack','Domain-level evidence, gaps, improvements and manager sign-off trail.','bi-shield-check','Inspection'],['Sponsor licence audit pack','Sponsored worker records, RTW, salary, absence and SMS trigger evidence.','bi-passport','Immigration'],['Safe staffing report','Skill mix, rota gaps, dependency, agency, overtime and escalation evidence.','bi-people','Staffing'],['Finance pressure pack','Occupancy, payroll variance, agency cost and operational finance drivers.','bi-cash-coin','Finance']];return `<div class="row g-3">${reports.map(r=>`<div class="col-xl-4 col-md-6"><div class="report-card"><div class="report-icon"><i class="bi ${r[2]}"></i></div><span class="chip chip-blue">${r[3]}</span><div class="report-title mt-2">${r[0]}</div><div class="report-desc">${r[1]}</div><button class="btn btn-brand w-100" onclick="showReport('${r[0]}')">Generate report</button></div></div>`).join('')}</div>`}
+
+    function copilotPage(){return `<div class="copilot-shell"><div class="panel-card chat-panel"><div class="card-head p-3 pb-0"><div><h3 class="section-title">Ask CareOps Agent Copilot</h3><p class="section-sub">The copilot routes your question to the right specialist agent, then returns evidence-linked recommendations.</p></div><span class="chip chip-purple"><i class="bi bi-cpu"></i> 10 agents active</span></div><div class="chat-body" id="chatBody"><div class="msg msg-ai"><strong>CareOps Agent Copilot</strong><br/>Good morning. I can ask ShiftSense, VisaGuard, CareCompass, PeoplePulse, SkillSync, SafeSignal, PolicyVault, CostWise, InspectReady or BoardBrief to analyse a workflow and prepare an approval-ready action.</div><div class="msg msg-user">Ask ShiftSense to fix the Unit B rota gap.</div><div class="msg msg-ai">ShiftSense found 90% coverage after unplanned leave. Recommended assignment: Anita Patel for Unit B night shift. Backup: James Murray. Reason: skill match, medication training current, safe rest window and lowest disruption. Manager approval is required before updating the rota.</div></div><div class="chat-input"><input id="chatInput" placeholder="Ask an agent to review staffing, residents, immigration, finance..." onkeydown="if(event.key==='Enter') sendChat()"><button class="btn btn-brand" onclick="sendChat()"><i class="bi bi-send"></i></button></div></div><div><div class="panel-card mb-3"><h3 class="section-title mb-3">Suggested agent prompts</h3>${[['Ask ShiftSense to fill rota gaps','Find safe cover and prepare assignment for approval.'],['Ask VisaGuard which sponsored workers need attention','Review RTW, visa, salary and absence risks.'],['Ask CareCompass which residents need care-plan reviews','Show triggered reviews and evidence gaps.'],['Ask CostWise why agency cost increased','Connect rota, absence and training data.'],['Ask BoardBrief to generate this week’s board summary','Create leadership-ready narrative.']].map(p=>`<div class="prompt-card" onclick="usePrompt('${p[0].replace(/'/g,"\\'")}')"><div class="prompt-title">${p[0]}</div><div class="prompt-sub">${p[1]}</div></div>`).join('')}</div><div class="panel-card">${agentStrip(['shift','visa','care','cost']).replace('agent-strip','agent-grid')}</div></div></div>`}
+
+        function integrationsPage(){const list=[['Rota system','Shift coverage, agency usage, overtime, absence and skill mix.','bi-calendar2-week','Connected'],['HRIS / employee records','Contracts, staff profile, SSSC, PVG, onboarding and supervision.','bi-person-vcard','Connected'],['Payroll','Salary evidence, payslips, overtime, agency cost and payroll variance.','bi-cash-stack','Partial'],['Care records','Resident profile, care plans, incidents, medication and wellbeing trends.','bi-clipboard2-pulse','Connected'],['Training platform','Mandatory training, renewals, competency and role readiness.','bi-mortarboard','Connected'],['Document storage','Policies, evidence, audit packs, attachments and version history.','bi-folder-check','Connected'],['Finance system','Occupancy, cost centres, revenue and expenditure trends.','bi-graph-up-arrow','Planned'],['Home Office/SMS process','Draft reporting notes and evidence checklist for human submission.','bi-send-exclamation','Human-approved']];return `<div class="row g-3 mb-3">${list.map(i=>`<div class="col-xl-3 col-md-6"><div class="integration-card"><div class="connector-icon"><i class="bi ${i[2]}"></i></div><div class="connector-title">${i[0]}</div><div class="connector-sub">${i[1]}</div><div class="status-line"><span class="status-led" style="background:${i[3]==='Planned'?'#F79009':i[3]==='Partial'?'#2E90FA':'#12B76A'}"></span>${i[3]}</div></div></div>`).join('')}</div><div class="panel-card mb-3"><div class="card-head"><div><h3 class="section-title">Data governance model</h3><p class="section-sub">Production-grade controls for sensitive care, workforce and immigration data.</p></div></div><div class="row g-3"><div class="col-md-3"><div class="detail-block h-100"><div class="detail-label">Role-based access</div><div class="detail-value">Managers, HR, nurses, finance and directors see only relevant data.</div></div></div><div class="col-md-3"><div class="detail-block h-100"><div class="detail-label">Audit log</div><div class="detail-value">Every AI recommendation, approval and evidence change is traceable.</div></div></div><div class="col-md-3"><div class="detail-block h-100"><div class="detail-label">Human approval</div><div class="detail-value">AI drafts actions and reports. Managers approve sensitive actions before reporting or submission.</div></div></div><div class="col-md-3"><div class="detail-block h-100"><div class="detail-label">UK GDPR readiness</div><div class="detail-value">Supports data minimisation, DPIA evidence, Article 6/9 basis documentation and retention controls.</div></div></div></div></div><div class="panel-card"><div class="card-head"><div><h3 class="section-title">Regulatory basis used in this demo</h3><p class="section-sub">The portal is framed for Scotland first, with UK-wide employment and sponsor obligations where relevant.</p></div></div><div class="row g-3"><div class="col-md-4"><div class="detail-block h-100"><div class="detail-label">Scottish care assurance</div><div class="detail-value">Care Inspectorate quality framework for adult and older people care homes, plus Health and Social Care Standards principles.</div></div></div><div class="col-md-4"><div class="detail-block h-100"><div class="detail-label">Workforce readiness</div><div class="detail-value">Health and Care Staffing Scotland duties, professional registration, PVG membership, mandatory training and onboarding controls.</div></div></div><div class="col-md-4"><div class="detail-block h-100"><div class="detail-label">Sponsor and right-to-work</div><div class="detail-value">Home Office sponsor reporting, Appendix D evidence, right-to-work checks, salary records, absence monitoring and human-approved SMS actions.</div></div></div></div></div>`}
+
+    function renderPage(page='command'){
+      destroyCharts(); setActive(page);
+      const renderers={command:commandPage,agents:agentsPage,risk:riskPage,readiness:readinessPage,residents:residentsPage,planning:planningPage,staffing:staffingPage,hr:hrPage,immigration:immigrationPage,training:trainingPage,incidents:incidentsPage,policies:policiesPage,finance:financePage,reports:reportsPage,copilot:copilotPage,integrations:integrationsPage};
+      document.getElementById('appContent').innerHTML=agentHero(page)+(renderers[page]||commandPage)();
+      setTimeout(()=>renderCharts(page),60);
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+        function renderCharts(page){
+      if(page==='command'){
+        chart('riskMixChart','doughnut',{labels:['Staffing','Immigration','Care plans','Incidents','Policies'],datasets:[{data:[3,2,3,2,1],borderWidth:0}]},{cutout:'68%'});
+        chart('trendChart','line',{labels:['Week 1','Week 2','Week 3','Week 4'],datasets:[{label:'Care quality',data:[72,74,76,78],tension:.4},{label:'Staffing',data:[84,82,80,81],tension:.4},{label:'Evidence',data:[62,67,71,74],tension:.4}]});
+      }
+      if(page==='readiness') chart('readinessRadar','radar',{labels:['Wellbeing','Leadership','Staff team','Setting','Care plans'],datasets:[{label:'Current readiness',data:[78,72,81,87,69]}]}, {scales:{r:{suggestedMin:0,suggestedMax:100,ticks:{display:false}}}});
+      if(page==='residents') chart('residentRiskChart','doughnut',{labels:['High','Medium','Low'],datasets:[{data:[2,2,1],borderWidth:0}]},{cutout:'64%'});
+      if(page==='staffing') chart('agencyChart','bar',{labels:['Jan','Feb','Mar','Apr','May','Jun'],datasets:[{label:'Agency cost £k',data:[10,11,13,12,15,18.4]},{label:'Overtime £k',data:[4,5,4.5,6,5.8,7]}]});
+      if(page==='training') chart('trainingChart','polarArea',{labels:['Medication','ASP','Moving','Infection','Dementia'],datasets:[{data:[88,91,84,96,78]}]});
+      if(page==='incidents') chart('incidentChart','line',{labels:['Jan','Feb','Mar','Apr','May','Jun'],datasets:[{label:'Incidents',data:[18,15,19,17,22,20],tension:.35},{label:'Complaints',data:[4,5,3,6,5,7],tension:.35}]});
+      if(page==='finance') chart('financeChart','bar',{labels:['Jan','Feb','Mar','Apr','May','Jun'],datasets:[{label:'Staff cost £k',data:[112,115,118,119,123,128]},{label:'Agency £k',data:[10,11,13,12,15,18]},{label:'Revenue £k',data:[188,190,194,192,187,184]}]});
+    }
+
+    function openRisk(id){const r=risks.find(x=>x.id===id)||risks[0];openDrawer(r.title,`${r.domain} • Owner: ${r.owner} • Due: ${r.due}`,'risk',r)}
+    function openResident(name){const r=residents.find(x=>x.name===name)||residents[0];openDrawer(r.name,`${r.unit} • Age ${r.age} • ${r.dependency} dependency`,'resident',r)}
+    function openWorker(name){const w=sponsoredWorkers.find(x=>x.name===name)||sponsoredWorkers[0];openDrawer(w.name,`${w.role} • Immigration compliance review`,'worker',w)}
+
+    function openDrawer(title,sub,type,data={}){
+      document.getElementById('drawerTitle').textContent=title;
+      document.getElementById('drawerSub').textContent=sub;
+      document.getElementById('drawerBody').innerHTML=drawerContent(type,data,title,sub);
+      document.getElementById('drawer').classList.add('open');
+      document.getElementById('drawerBackdrop').classList.add('show');
+    }
+    function closeDrawer(){document.getElementById('drawer').classList.remove('open');document.getElementById('drawerBackdrop').classList.remove('show')}
+    document.getElementById('drawerBackdrop').addEventListener('click',closeDrawer);
+
+    function drawerContent(type,d,title,sub){
+      if(type==='agent') return `<div class="mb-3"><div class="agent-card" style="min-height:auto"><div class="agent-top"><div class="agent-avatar"><i class="bi ${d.icon}"></i></div><span class="agent-pill ${d.color}">${d.status}</span></div><div class="agent-name">${d.full}</div><div class="agent-role">${d.role}</div><div class="agent-foot"><span class="agent-confidence">${d.confidence}% confidence</span><span class="chip chip-purple">${d.domain}</span></div></div></div><div class="detail-block"><div class="detail-label">Connected sources</div><div class="detail-value">${d.sources.map(s=>`<span class="agent-source-chip"><i class="bi bi-database"></i>${s}</span>`).join('')}</div></div><div class="detail-block"><div class="detail-label">How this agent works</div><div class="detail-value">The agent reads source-system data, compares it with care-home policies and workflow rules, prepares a recommendation, links evidence, and waits for human approval before any sensitive action is executed.</div></div>${agentTask('Run a fresh workflow check',`Ask ${d.name} to rescan connected data and prepare recommended actions.`,Object.keys(agents).find(k=>agents[k]===d)||'brief','Ready','drawerAgentTask')}`;
+      if(type==='risk') return `<div class="mb-3">${riskChip(d.risk==='high'?'High':d.risk==='med'?'Medium':'Low')} ${agentBadge(d.agent||'brief')}</div><div class="detail-block"><div class="detail-label">Why this matters</div><div class="detail-value">${d.desc}</div></div><div class="detail-block"><div class="detail-label">Source evidence</div><div class="detail-value">${d.source}. Evidence includes timestamps, owner, source system and change history.</div></div><div class="detail-block"><div class="detail-label">Agent suggested action</div><div class="detail-value">${getAgent(d.agent||'brief').name} has prepared a recommendation. Confirm the evidence, assign owner, add manager note, then approve or dismiss. Sensitive compliance actions require human sign-off.</div></div><h4 class="section-title mt-4 mb-3">Agent evidence timeline</h4><div class="timeline"><div class="timeline-item"><div class="timeline-title">Risk detected</div><div class="timeline-meta">Generated by ${getAgent(d.agent||'brief').full}</div></div><div class="timeline-item"><div class="timeline-title">Evidence linked</div><div class="timeline-meta">${d.source}</div></div><div class="timeline-item"><div class="timeline-title">Manager action pending</div><div class="timeline-meta">Owner: ${d.owner}</div></div></div><div class="d-grid gap-2 mt-4"><button class="btn btn-brand" onclick="approveAgentWorkflow('drawerBody','${getAgent(d.agent||'brief').name}')">Approve suggested action</button><button class="btn btn-soft">Assign to another owner</button><button class="btn btn-soft">Add manager note</button></div>`;
+      if(type==='resident') return `<div class="mb-3">${agentBadge('care')}</div><div class="detail-block"><div class="detail-label">Current risk</div><div class="detail-value">${riskChip(d.risk)} ${d.reason}</div></div><div class="detail-block"><div class="detail-label">Care plan</div><div class="detail-value">${d.carePlan}. CareCompass recommends review if change in condition, medication, discharge, fall, nutrition or dependency is detected.</div></div><div class="detail-block"><div class="detail-label">Medication and family communication</div><div class="detail-value">Medication: ${d.meds}. Family: ${d.family}.</div></div><h4 class="section-title mt-4 mb-3">Resident evidence trail</h4><div class="timeline"><div class="timeline-item"><div class="timeline-title">Care-record update detected</div><div class="timeline-meta">Source: digital care record</div></div><div class="timeline-item"><div class="timeline-title">Risk score recalculated</div><div class="timeline-meta">Dependency + incident + care-plan status</div></div><div class="timeline-item"><div class="timeline-title">Review checklist generated</div><div class="timeline-meta">Awaiting nurse/manager sign-off</div></div></div><button class="btn btn-brand w-100 mt-3" onclick="approveAgentWorkflow('drawerBody','CareCompass')">Approve care-plan review task</button>`;
+      if(type==='worker') return `<div class="mb-3">${agentBadge('visa')}</div><div class="detail-block"><div class="detail-label">Risk level</div><div class="detail-value">${riskChip(d.risk)} Worker needs review across visa, RTW, salary and absence records.</div></div><div class="detail-block"><div class="detail-label">Evidence summary</div><div class="detail-value">Visa: ${d.visa}. RTW: ${d.rtw}. Salary: ${d.salary}. Absence: ${d.absence}. SMS: ${d.sms}.</div></div><div class="detail-block"><div class="detail-label">VisaGuard recommendation</div><div class="detail-value">Prepare evidence note, verify absence/contact history, check salary evidence and decide whether SMS reporting is required. Do not submit automatically.</div></div><button class="btn btn-brand w-100 mb-2" onclick="approveAgentWorkflow('drawerBody','VisaGuard')">Prepare sponsor evidence note</button><button class="btn btn-soft w-100">Open full audit trail</button>`;
+      if(type==='notification') return `<div class="action-list">${risks.map(actionRow).join('')}</div>`;
+      if(type==='ai') return `<div class="detail-block"><div class="detail-label">Signals analysed</div><div class="detail-value">ShiftSense, CareCompass, VisaGuard, SafeSignal, PolicyVault and CostWise analysed rota risk, HR compliance, care-plan status, incident evidence, sponsored-worker records, policy acknowledgements and finance variance.</div></div>${progressRows([['ShiftSense confidence',94],['VisaGuard evidence confidence',91],['CareCompass signal confidence',88],['SafeSignal evidence confidence',82]])}`;
+      return `<div class="detail-block"><div class="detail-label">Workflow</div><div class="detail-value">${sub}</div></div><div class="detail-block"><div class="detail-label">Production behaviour</div><div class="detail-value">The system links all recommendations to source evidence, requires human approval for sensitive actions and stores an audit trail.</div></div><div class="d-grid gap-2"><button class="btn btn-brand" onclick="approveAgentWorkflow('drawerBody','CareOps Agent')">Approve and assign</button><button class="btn btn-soft">View linked evidence</button><button class="btn btn-soft">Add note</button></div>`;
+    }
+
+        function showReport(name){
+      document.getElementById('reportModalTitle').textContent=name;
+      document.getElementById('reportModalBody').innerHTML=`<div class="ai-brief mb-3"><div class="ai-brief-title"><i class="bi bi-file-earmark-text me-2"></i>${name}</div><p>CareOps will assemble a leadership-ready report with AI summary, domain scores, evidence links, missing records, manager notes, owner actions and a generated pack index.</p></div><div class="row g-3"><div class="col-md-6"><div class="detail-block"><div class="detail-label">Included sections</div><div class="detail-value">Executive summary, top risks, evidence map, action log, approvals and appendix.</div></div></div><div class="col-md-6"><div class="detail-block"><div class="detail-label">Human review</div><div class="detail-value">Report is generated as draft. Manager approves before sending or exporting.</div></div></div></div><div class="d-grid gap-2 mt-3"><button class="btn btn-brand">Generate draft report</button><button class="btn btn-soft" data-bs-dismiss="modal">Close</button></div>`;
+      new bootstrap.Modal(document.getElementById('reportModal')).show();
+    }
+
+    function initials(name){return name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase()}
+    function sendChat(){const input=document.getElementById('chatInput'); if(!input||!input.value.trim()) return; addChat(input.value,'user'); const q=input.value; input.value=''; setTimeout(()=>addChat(answerFor(q),'ai'),350)}
+    function addChat(text,type){const body=document.getElementById('chatBody'); if(!body) return; body.insertAdjacentHTML('beforeend',`<div class="msg ${type==='user'?'msg-user':'msg-ai'}">${type==='ai'?'<strong>CareOps Copilot</strong><br/>':''}${text}</div>`); body.scrollTop=body.scrollHeight;}
+    function usePrompt(p){addChat(p,'user'); setTimeout(()=>addChat(answerFor(p),'ai'),300)}
+    function answerFor(q){q=q.toLowerCase(); if(q.includes('shiftsense')||q.includes('rota')||q.includes('shift')||q.includes('staffing')) return 'ShiftSense found 90% shift coverage after one unplanned leave. It recommends assigning Anita Patel to Unit B night shift because she has senior cover, medication training is current, rest hours are safe, and disruption is lowest. This needs manager approval before the rota system is updated.'; if(q.includes('inspection')) return 'InspectReady shows inspection readiness at 74%. Strongest domain is Setting & Environment at 87%. Weakest domain is Care Planning at 69%, mainly because three reviews are overdue after resident condition changes. It can generate a Care Inspectorate evidence pack for manager approval.'; if(q.includes('sponsored')||q.includes('immigration')||q.includes('visa')) return 'VisaGuard flags Ravi Kumar as high priority due to 8 consecutive unauthorised absence days and missing April salary evidence. Four right-to-work follow-ups are due within 60 days. It can prepare an audit pack and SMS review note, but HR must approve before any external reporting.'; if(q.includes('agency')||q.includes('cost')||q.includes('finance')) return 'CostWise found agency cost increased because Unit C and night shifts relied on agency cover after sickness absence and medication-training gaps. The fastest corrective action is to renew medication training for five carers and rebalance senior cover for Unit B/C nights.'; if(q.includes('resident')||q.includes('care-plan')||q.includes('care plan')) return 'CareCompass found residents needing care-plan review: Margaret Wilson, Ewan Fraser, Robert McLean and Aisha Khan. Margaret is highest priority because post-discharge medication changes have not been reflected in the care plan.'; if(q.includes('board')||q.includes('report')) return 'BoardBrief draft: Operational health is 82%, inspection readiness 74%, safe staffing medium risk, immigration has one high-priority review, and agency cost is 22% above baseline. Recommended actions: approve Unit B cover, close care-plan reviews, review Ravi Kumar sponsor evidence, and complete incident evidence.'; return 'I can route this to the right agent. The safest next step is to open Agent Hub or Action Centre, review the linked evidence, then approve or assign the recommended action.'}
+
+
+    function openFloatingCopilot(){const chat=document.getElementById('floatingChat'); if(!chat) return; chat.classList.add('open'); chat.setAttribute('aria-hidden','false'); setTimeout(()=>{const input=document.getElementById('floatingChatInput'); if(input) input.focus();},80)}
+    function closeFloatingCopilot(){const chat=document.getElementById('floatingChat'); if(!chat) return; chat.classList.remove('open'); chat.setAttribute('aria-hidden','true')}
+    function minimiseFloatingCopilot(){closeFloatingCopilot()}
+    function toggleFloatingCopilot(){const chat=document.getElementById('floatingChat'); if(!chat) return; chat.classList.contains('open') ? closeFloatingCopilot() : openFloatingCopilot()}
+    function escapeHtml(text){return String(text).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+    function sendFloatingChat(){const input=document.getElementById('floatingChatInput'); if(!input||!input.value.trim()) return; const q=input.value.trim(); addFloatingChat(q,'user'); input.value=''; setTimeout(()=>addFloatingChat(answerFor(q),'ai'),320)}
+    function addFloatingChat(text,type){const body=document.getElementById('floatingChatBody'); if(!body) return; body.insertAdjacentHTML('beforeend',`<div class="floating-msg ${type==='user'?'floating-msg-user':'floating-msg-ai'}">${type==='ai'?'<strong>CareOps Copilot</strong><br/>':''}${type==='user'?escapeHtml(text):text}</div>`); body.scrollTop=body.scrollHeight}
+    function useFloatingPrompt(p){openFloatingCopilot(); addFloatingChat(p,'user'); setTimeout(()=>addFloatingChat(answerFor(p),'ai'),300)}
+
+    function openMobileNav(){document.getElementById('sidebar').classList.add('open');document.getElementById('mobileBackdrop').classList.add('show')}
+    function closeMobileNav(){document.getElementById('sidebar').classList.remove('open');document.getElementById('mobileBackdrop').classList.remove('show')}
+    document.getElementById('mobileMenuBtn').addEventListener('click',openMobileNav);document.getElementById('mobileBackdrop').addEventListener('click',closeMobileNav);
+    document.getElementById('globalSearch').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.value.trim()){openDrawer(`Search results for “${e.target.value.trim()}”`,'Matches across residents, staff, risks and evidence','search')}});
+    window.addEventListener('hashchange',()=>renderPage(location.hash.replace('#','')||'command'));
+    renderNav(); renderPage(location.hash.replace('#','')||'command');
+  </script>
+</body>
+</html>
