@@ -6,6 +6,8 @@ import type { ReactNode } from "react"
 import Navbar from "@/components/layout/Navbar"
 import Footer from "@/components/layout/Footer"
 
+import { usePathname } from "next/navigation";
+
 const sora = Sora({
   subsets: ['latin'],
   variable: '--font-sora',
